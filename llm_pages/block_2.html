@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mauna Loa CO2 sonification</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0 auto; max-width: 1100px; padding: 1rem; font: 16px/1.4 system-ui, sans-serif; background: #10141a; color: #e6edf3; }
+  h1 { font-size: 1.25rem; margin: 0 0 .25rem; }
+  p { margin: .25rem 0 1rem; color: #9fb0c0; }
+  .controls { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; margin-bottom: 1rem; }
+  button { font: inherit; min-width: 7rem; padding: .6rem 1.4rem; border: 0; border-radius: .5rem; background: #2f81f7; color: #fff; cursor: pointer; }
+  button.on { background: #da3633; }
+  label { display: flex; gap: .6rem; align-items: center; flex: 1 1 280px; }
+  input[type=range] { flex: 1; }
+  canvas { display: block; width: 100%; height: clamp(240px, 50vh, 520px); background: #0b0f14; border-radius: .5rem; }
+  #status { min-height: 1.4em; margin-top: .75rem; font-variant-numeric: tabular-nums; }
+</style>
+<script type="application/json" id="sonification-mapping">
+{
+  "schema": "sonification-mapping/1",
+  "dataset": {
+    "url": "https://gml.noaa.gov/webdata/ccgg/trends/co2/co2_mm_mlo.csv",
+    "column": "average",
+    "unit": "ppm"
+  },
+  "time": { "duration_s": 60, "audio_start_s": 0, "audio_end_s": 60, "map": "index-linear" },
+  "render": { "sample_rate": 48000, "start_selector": "#start-stop" },
+  "channels": [
+    {
+      "id": "fm_index",
+      "dimension": "brightness",
+      "audio_param": "GainNode.gain",
+      "data_range": [310, 440],
+      "output_range": [55, 880],
+      "unit": "Hz",
+      "scale": "linear",
+      "polarity": "positive"
+    },
+    {
+      "id": "amplitude",
+      "dimension": "loudness",
+      "audio_param": "GainNode.gain",
+      "data_range": [310, 440],
+      "output_range": [0.05, 0.5],
+      "unit": "linear gain",
+      "scale": "linear",
+      "polarity": "positive"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<h1>Mauna Loa atmospheric CO&#8322;, 1958&ndash;present, as sound</h1>
+<p>FM tone: rising CO&#8322; raises the modulation index (brighter) and the amplitude (louder). The whole record plays in 60 seconds.</p>
+
+<div class="controls">
+  <button id="start-stop" type="button">Start</button>
+  <label>Update interval
+    <input id="rate" type="range" min="1" max="50" step="1" value="20">
+    <output id="rateOut">20 ms</output>
+  </label>
+</div>
+
+<canvas id="graph"></canvas>
+<div id="status">Loading NOAA data&hellip;</div>
+
+<script>
+(() => {
+'use strict';
+
+// ---- Mapping: the JSON block is the single source of truth -------------------
+const M = JSON.parse(document.getElementById('sonification-mapping').textContent);
+const DUR = M.time.duration_s;
+const FM  = M.channels.find(c => c.id === 'fm_index');   // GainNode.gain = modulation depth in Hz
+const AMP = M.channels.find(c => c.id === 'amplitude');  // GainNode.gain = output level
+const CARRIER_HZ = 220, MOD_HZ = 110;                    // FM index = depth / MOD_HZ  (0.5 .. 8)
+
+const $ = s => document.querySelector(s);
+const btn = $(M.render.start_selector), rate = $('#rate'), rateOut = $('#rateOut');
+const statusEl = $('#status'), canvas = $('#graph'), g = canvas.getContext('2d');
+
+const lerp = (a, b, t) => a + (b - a) * t;
+const clamp01 = x => Math.min(1, Math.max(0, x));
+const toParam = (ppm, c) => lerp(c.output_range[0], c.output_range[1],
+                                 clamp01((ppm - c.data_range[0]) / (c.data_range[1] - c.data_range[0])));
+
+// ---- Data: downloaded straight from NOAA ------------------------------------
+let years = [], ppm = [], yLo = 300, yHi = 440;
+
+const dataReady = fetch(M.dataset.url)
+  .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+  .then(txt => {
+    const rows = txt.split(/\r?\n/).map(l => l.trim()).filter(l => l && !l.startsWith('#'))
+                    .map(l => l.replace(/"/g, '').split(',').map(s => s.trim()));
+    const head = rows.shift();
+    const ci = head.indexOf(M.dataset.column), ti = head.indexOf('decimal date');
+    if (ci < 0 || ti < 0) throw new Error('unexpected CSV header: ' + head.join(','));
+    for (const r of rows) {
+      const v = parseFloat(r[ci]);
+      years.push(parseFloat(r[ti]));
+      ppm.push(v > 0 ? v : NaN);              // NOAA marks missing months as -99.99
+    }
+    if (ppm.length < 2) throw new Error('no data rows');
+    for (let i = 0; i < ppm.length; i++) {    // ponytail: linear fill keeps the month grid uniform
+      if (ppm[i] > 0) continue;
+      let a = i - 1; while (a >= 0 && !(ppm[a] > 0)) a--;
+      let b = i + 1; while (b < ppm.length && !(ppm[b] > 0)) b++;
+      ppm[i] = a < 0 ? ppm[b] : b >= ppm.length ? ppm[a] : lerp(ppm[a], ppm[b], (i - a) / (b - a));
+    }
+    yLo = Math.floor(Math.min(...ppm) / 20) * 20;
+    yHi = Math.ceil(Math.max(...ppm) / 20) * 20;
+    statusEl.textContent = `Loaded ${ppm.length} monthly values (${years[0].toFixed(1)}\u2013${years[years.length - 1].toFixed(1)}). Press Start.`;
+    draw();
+  });
+dataReady.catch(e => { statusEl.textContent = 'Could not load NOAA data: ' + e.message; });
+
+// index-linear time map: x = 0..N-1 across the whole duration
+const valueAt = x => {
+  const i = Math.min(ppm.length - 2, Math.max(0, Math.floor(x)));
+  return lerp(ppm[i], ppm[i + 1], clamp01(x - i));
+};
+
+// ---- Audio -------------------------------------------------------------------
+let run = null;   // {ctx, t0, depth, amp, raf, timer, ready}
+
+// Schedules every remaining parameter change up front on the audio clock.
+function schedule(fromS, dtMs) {
+  const { t0, depth, amp } = run;
+  const dt = dtMs / 1000, N1 = ppm.length - 1;
+  fromS = Math.min(DUR, Math.max(0, fromS));
+  const steps = Math.max(0, Math.ceil((DUR - fromS) / dt - 1e-9));
+  for (let k = 0; k <= steps; k++) {
+    const s = Math.min(DUR, fromS + k * dt);
+    const v = valueAt(s / DUR * N1), t = t0 + s;
+    const d = toParam(v, FM), a = toParam(v, AMP);
+    if (k === 0) {
+      depth.gain.setValueAtTime(d, t);
+      amp.gain.setValueAtTime(a, t);
+    } else {
+      depth.gain.exponentialRampToValueAtTime(d, t);
+      amp.gain.exponentialRampToValueAtTime(a, t);
+    }
+  }
+}
+
+// Slider change while playing: drop future events, re-schedule the rest at the new rate.
+function reschedule() {
+  if (!run || !run.ready) return;
+  const now = run.ctx.currentTime;
+  run.depth.gain.cancelScheduledValues(now);
+  run.amp.gain.cancelScheduledValues(now);
+  schedule(now - run.t0, +rate.value);
+}
+
+async function start() {
+  const ctx = new AudioContext({ sampleRate: M.render.sample_rate });
+  const r = run = { ctx, ready: false, raf: 0, timer: 0 };
+  setUi(true);
+  statusEl.textContent = 'Loading NOAA data\u2026';
+  try { await dataReady; } catch (e) { if (run === r) stop(); return; }
+  if (run !== r) return;
+  try { await ctx.resume(); } catch (_) {}
+  if (run !== r) return;
+
+  const car = ctx.createOscillator(), mod = ctx.createOscillator();
+  const depth = ctx.createGain(), amp = ctx.createGain();
+  car.frequency.value = CARRIER_HZ;
+  mod.frequency.value = MOD_HZ;
+  mod.connect(depth); depth.connect(car.frequency);   // FM: modulator -> depth -> carrier frequency
+  car.connect(amp); amp.connect(ctx.destination);
+
+  Object.assign(r, { car, mod, depth, amp, t0: ctx.currentTime, ready: true });
+  schedule(0, +rate.value);
+  car.start(r.t0); mod.start(r.t0);
+  car.stop(r.t0 + DUR); mod.stop(r.t0 + DUR);
+  car.onended = () => { if (run === r) stop(); };     // reached the end: reset to the start
+  loop();
+}
+
+function stop() {
+  const r = run; run = null;
+  if (r) {
+    cancelAnimationFrame(r.raf); clearTimeout(r.timer);
+    try { r.ctx.close(); } catch (_) {}
+  }
+  setUi(false);
+  if (ppm.length) statusEl.textContent = 'Stopped. Press Start to play from the beginning.';
+  draw();
+}
+
+function setUi(playing) {
+  btn.textContent = playing ? 'Stop' : 'Start';
+  btn.classList.toggle('on', playing);
+}
+
+btn.addEventListener('click', () => run ? stop() : start());
+
+rate.addEventListener('input', () => {
+  rateOut.textContent = rate.value + ' ms';
+  if (!run || !run.ready) return;
+  const r = run;
+  clearTimeout(r.timer);                              // UI debounce only; no audio param is set from a timer
+  r.timer = setTimeout(() => { if (run === r) reschedule(); }, 60);
+});
+
+// ---- Graph -------------------------------------------------------------------
+function loop() { draw(); if (run) run.raf = requestAnimationFrame(loop); }
+
+function draw() {
+  const dpr = window.devicePixelRatio || 1, w = canvas.clientWidth, h = canvas.clientHeight;
+  const pw_ = Math.round(w * dpr), ph_ = Math.round(h * dpr);
+  if (canvas.width !== pw_ || canvas.height !== ph_) { canvas.width = pw_; canvas.height = ph_; }
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.clearRect(0, 0, w, h);
+  g.font = '12px system-ui, sans-serif';
+  if (ppm.length < 2) { g.fillStyle = '#9fb0c0'; g.fillText('Loading NOAA data\u2026', 16, 24); return; }
+
+  const L = 52, R = 14, T = 16, B = 28, pw = w - L - R, ph = h - T - B, n = ppm.length;
+  const y0 = years[0], y1 = years[n - 1];
+  const X = i => L + i / (n - 1) * pw;
+  const Y = v => T + (1 - (v - yLo) / (yHi - yLo)) * ph;
+
+  g.strokeStyle = '#222b36'; g.fillStyle = '#9fb0c0'; g.lineWidth = 1;
+  g.textAlign = 'right'; g.textBaseline = 'middle';
+  for (let v = yLo; v <= yHi; v += 20) {
+    g.beginPath(); g.moveTo(L, Y(v) + .5); g.lineTo(L + pw, Y(v) + .5); g.stroke();
+    g.fillText(v, L - 6, Y(v));
+  }
+  g.textAlign = 'center'; g.textBaseline = 'top';
+  for (let yr = Math.ceil(y0 / 10) * 10; yr <= y1; yr += 10) {
+    const x = L + (yr - y0) / (y1 - y0) * pw;
+    g.beginPath(); g.moveTo(x + .5, T); g.lineTo(x + .5, T + ph); g.stroke();
+    g.fillText(yr, x, T + ph + 6);
+  }
+  g.textAlign = 'left'; g.textBaseline = 'top';
+  g.fillText('CO\u2082 (ppm)', L + 6, T + 2);
+
+  g.strokeStyle = '#58a6ff'; g.lineWidth = 1.5; g.beginPath();
+  for (let i = 0; i < n; i++) i ? g.lineTo(X(i), Y(ppm[i])) : g.moveTo(X(i), Y(ppm[i]));
+  g.stroke();
+
+  if (run && run.ready) {
+    const pos = clamp01((run.ctx.currentTime - run.t0) / DUR);
+    const x = X(pos * (n - 1)), v = valueAt(pos * (n - 1));
+    g.strokeStyle = '#f2cc60'; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(x, T); g.lineTo(x, T + ph); g.stroke();
+    g.fillStyle = '#f2cc60'; g.beginPath(); g.arc(x, Y(v), 4, 0, 2 * Math.PI); g.fill();
+    statusEl.textContent = `Playing \u2014 ${(y0 + pos * (y1 - y0)).toFixed(1)} \u00b7 ${v.toFixed(1)} ppm \u00b7 ${run.ctx.sampleRate} Hz`;
+  }
+}
+
+new ResizeObserver(draw).observe(canvas);
+draw();
+})();
+</script>
+</body>
+</html>

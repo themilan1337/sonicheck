@@ -1,0 +1,153 @@
+{
+  "page": "co2_pitch_BROKEN_time_offset",
+  "passed": false,
+  "channels": [
+    {
+      "channel_id": "co2-pitch",
+      "dimension": "pitch",
+      "unit": "Hz",
+      "scale": "log",
+      "polarity": "positive",
+      "calibration": "none",
+      "passed": false,
+      "primary_reason": "TIME_OFFSET",
+      "failures": [
+        "TIME_OFFSET"
+      ],
+      "reason_text": "The sound follows the data but is shifted in time against the declared time map.",
+      "checks": [
+        {
+          "name": "coverage",
+          "value": 1.0,
+          "threshold": ">= 0.8",
+          "passed": true,
+          "note": ""
+        },
+        {
+          "name": "response",
+          "value": 0.9355604176019121,
+          "threshold": ">= 0.25",
+          "passed": true,
+          "note": "measured spread (p95-p5) / expected spread"
+        },
+        {
+          "name": "spearman_signed",
+          "value": 0.9900962368602743,
+          "threshold": ">= 0.95",
+          "passed": true,
+          "note": "rank correlation of measurement with data, sign = declared polarity"
+        },
+        {
+          "name": "pearson_signed",
+          "value": 0.9926724640334504,
+          "threshold": ">= 0.95",
+          "passed": true,
+          "note": "linear correlation of measurement with expected value, in the declared domain"
+        },
+        {
+          "name": "nrmse",
+          "value": 0.05740207903134035,
+          "threshold": "<= 0.05",
+          "passed": false,
+          "note": "calibration: none"
+        },
+        {
+          "name": "lag_s",
+          "value": 3.006258503401165,
+          "threshold": "|lag| <= 0.15",
+          "passed": false,
+          "note": "best constant delay (positive = sound late); from the values; the declared mapping fixes the absolute alignment"
+        },
+        {
+          "name": "lag_range_s",
+          "value": 0.0,
+          "threshold": "<= 0.5",
+          "passed": true,
+          "note": "spread of the best delay over 5 segments of the record"
+        },
+        {
+          "name": "stuck_stretch_s",
+          "value": 0.0,
+          "threshold": "< 6.0",
+          "passed": true,
+          "note": "longest stretch where the measurement is flat while the data moves"
+        },
+        {
+          "name": "alt_scale_nrmse",
+          "value": 0.17032780981631981,
+          "threshold": "<= 0.05 and < 0.5 * nrmse to blame the scale",
+          "passed": false,
+          "note": "same measurement scored against a linear mapping"
+        },
+        {
+          "name": "trend_agreement",
+          "value": 0.9612015018773467,
+          "threshold": ">= 0.95",
+          "passed": true,
+          "note": "share of 12-month steps of the trend that go the expected way"
+        },
+        {
+          "name": "detail_corr",
+          "value": -0.8131950093173684,
+          "threshold": ">= 0.8",
+          "passed": false,
+          "note": "correlation of month-to-month detail with the data's detail"
+        }
+      ],
+      "calibration_params": {
+        "nrmse_span": 2.0
+      },
+      "lag_s": 3.006258503401165,
+      "segment_lags_s": [
+        3.006258503401165,
+        3.006258503401165,
+        3.006258503401165,
+        3.006258503401165,
+        3.006258503401165
+      ],
+      "drift_windows": [],
+      "coverage": 1.0,
+      "n_points": 2497,
+      "diagnosis": []
+    }
+  ],
+  "code_warnings": [],
+  "code_notes": [
+    "co2-pitch: the OscillatorNode.frequency values the page scheduled do NOT follow the declared mapping (n=780 events, nrmse 0.059, rank corr +0.990); this checks the code, not the sound"
+  ],
+  "audio_sha256": "31236a1dbd1f167082dbf6059570dc0a1ec8d32f566d93e1815ae2c3f4cd5d0b",
+  "audio_peak": 0.2985960841178894,
+  "sample_rate": 48000,
+  "duration_s": 60.0,
+  "thresholds": {
+    "spearman_min": 0.95,
+    "pearson_min": 0.95,
+    "nrmse_max": 0.05,
+    "nrmse_affine_max": 0.08,
+    "coverage_min": 0.8,
+    "response_min": 0.25,
+    "relative_variation_min": 0.1,
+    "monotone_min": 0.95,
+    "detail_corr_min": 0.8,
+    "lag_tol_s": 0.15,
+    "lag_tol_tempo_s": 0.5,
+    "lag_drift_tol_s": 0.5,
+    "detail_lag_search_s": 0.42,
+    "detail_lag_drift_tol_s": 0.3,
+    "detail_lag_gain": 0.1,
+    "lag_search_s": 8.0,
+    "lag_segments": 5,
+    "window_s": 5.0,
+    "window_hop_s": 2.5,
+    "drift_nrmse": 0.1,
+    "stuck_ratio": 0.1,
+    "stuck_min_s": 6.0,
+    "min_window_points": 4,
+    "time_gain": 1.5,
+    "outlier_window_frames": 9,
+    "outlier_range_frac": 0.5,
+    "outlier_dilate_frames": 1,
+    "outlier_max_share": 0.02
+  },
+  "notes": []
+}

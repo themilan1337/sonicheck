@@ -1,0 +1,44 @@
+[project]
+name = "sonicheck"
+version = "0.1.0"
+description = "Check that a web-audio sonification follows its data: render the page offline, read the declared mapping, extract only that sound dimension and score it against the data curve."
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "numpy>=2.0",
+    "scipy>=1.13",
+    "librosa>=0.11",
+    "soundfile>=0.12",
+    "playwright==1.56.0",
+    "matplotlib>=3.9",
+]
+
+[project.scripts]
+sonicheck = "sonicheck.cli:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "ruff>=0.6",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/sonicheck"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+ignore = ["E501"]  # long prose strings and the JS in the page templates; the formatter wraps code
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "browser: needs headless Chromium (Playwright)",
+]

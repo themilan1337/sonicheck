@@ -1,0 +1,352 @@
+{
+  "page": "co2_tempo_BROKEN_reversed",
+  "passed": false,
+  "channels": [
+    {
+      "channel_id": "co2-tempo",
+      "dimension": "tempo",
+      "unit": "clicks per second",
+      "scale": "linear",
+      "polarity": "positive",
+      "calibration": "none",
+      "passed": false,
+      "primary_reason": "REVERSED",
+      "failures": [
+        "REVERSED"
+      ],
+      "reason_text": "The dimension moves opposite to the declared polarity.",
+      "checks": [
+        {
+          "name": "coverage",
+          "value": 0.988049104699351,
+          "threshold": ">= 0.8",
+          "passed": true,
+          "note": ""
+        },
+        {
+          "name": "response",
+          "value": 0.9984506382001362,
+          "threshold": ">= 0.25",
+          "passed": true,
+          "note": "measured spread (p95-p5) / expected spread"
+        },
+        {
+          "name": "spearman_signed",
+          "value": -0.9876366490704681,
+          "threshold": ">= 0.95",
+          "passed": false,
+          "note": "rank correlation of measurement with data, sign = declared polarity"
+        },
+        {
+          "name": "pearson_signed",
+          "value": -0.9967624533159712,
+          "threshold": ">= 0.95",
+          "passed": false,
+          "note": "linear correlation of measurement with expected value, in the declared domain"
+        },
+        {
+          "name": "nrmse",
+          "value": 0.5861790131751342,
+          "threshold": "<= 0.05",
+          "passed": false,
+          "note": "calibration: none"
+        },
+        {
+          "name": "lag_s",
+          "value": null,
+          "threshold": "|lag| <= 0.5",
+          "passed": null,
+          "note": "not evaluated: the best delay sits at the edge of the search range"
+        },
+        {
+          "name": "lag_range_s",
+          "value": null,
+          "threshold": "<= 0.5",
+          "passed": null,
+          "note": "not evaluated: the best delay sits at the edge of the search range"
+        },
+        {
+          "name": "stuck_stretch_s",
+          "value": 0.0,
+          "threshold": "< 6.0",
+          "passed": true,
+          "note": "longest stretch where the measurement is flat while the data moves"
+        },
+        {
+          "name": "alt_scale_nrmse",
+          "value": 0.6274785398954913,
+          "threshold": "<= 0.05 and < 0.5 * nrmse to blame the scale",
+          "passed": false,
+          "note": "same measurement scored against a log mapping"
+        },
+        {
+          "name": "trend_agreement",
+          "value": null,
+          "threshold": "n/a",
+          "passed": null,
+          "note": "not computed: tempo has fewer than one event per data month"
+        },
+        {
+          "name": "detail_corr",
+          "value": null,
+          "threshold": "n/a",
+          "passed": null,
+          "note": "not computed: tempo has fewer than one event per data month"
+        }
+      ],
+      "calibration_params": {
+        "nrmse_span": 8.0
+      },
+      "lag_s": null,
+      "segment_lags_s": [
+        -8.0,
+        -8.0,
+        -8.0,
+        7.998548752834182,
+        7.998548752834182
+      ],
+      "drift_windows": [
+        {
+          "audio_start_s": 1.0,
+          "audio_end_s": 6.0,
+          "data_start": 0.0,
+          "data_end": 70.86206896551725,
+          "nrmse": 0.8843479356840365,
+          "stuck": false,
+          "expected_mean": 2.4649636126045817,
+          "measured_mean": 9.532041126483486
+        },
+        {
+          "audio_start_s": 3.5,
+          "audio_end_s": 8.5,
+          "data_start": 35.431034482758626,
+          "data_end": 106.29310344827587,
+          "nrmse": 0.8524501844287166,
+          "stuck": false,
+          "expected_mean": 2.6001194460319126,
+          "measured_mean": 9.410817798563995
+        },
+        {
+          "audio_start_s": 6.0,
+          "audio_end_s": 11.0,
+          "data_start": 70.86206896551725,
+          "data_end": 141.7241379310345,
+          "nrmse": 0.8136809516221568,
+          "stuck": false,
+          "expected_mean": 2.755158963865006,
+          "measured_mean": 9.253857086670482
+        },
+        {
+          "audio_start_s": 8.5,
+          "audio_end_s": 13.5,
+          "data_start": 106.29310344827587,
+          "data_end": 177.15517241379308,
+          "nrmse": 0.7640916926015086,
+          "stuck": false,
+          "expected_mean": 2.950678582015115,
+          "measured_mean": 9.052376823512589
+        },
+        {
+          "audio_start_s": 11.0,
+          "audio_end_s": 16.0,
+          "data_start": 141.7241379310345,
+          "data_end": 212.58620689655174,
+          "nrmse": 0.709299533812921,
+          "stuck": false,
+          "expected_mean": 3.1712634482076214,
+          "measured_mean": 8.831606048145934
+        },
+        {
+          "audio_start_s": 13.5,
+          "audio_end_s": 18.5,
+          "data_start": 177.15517241379308,
+          "data_end": 248.01724137931035,
+          "nrmse": 0.6515854280238156,
+          "stuck": false,
+          "expected_mean": 3.4042762842108134,
+          "measured_mean": 8.601232596389227
+        },
+        {
+          "audio_start_s": 16.0,
+          "audio_end_s": 21.0,
+          "data_start": 212.58620689655174,
+          "data_end": 283.448275862069,
+          "nrmse": 0.5907261176800487,
+          "stuck": false,
+          "expected_mean": 3.6519207755593537,
+          "measured_mean": 8.354188471889948
+        },
+        {
+          "audio_start_s": 18.5,
+          "audio_end_s": 23.5,
+          "data_start": 248.01724137931035,
+          "data_end": 318.87931034482756,
+          "nrmse": 0.5147348404396709,
+          "stuck": false,
+          "expected_mean": 3.956030555908984,
+          "measured_mean": 8.049073230607705
+        },
+        {
+          "audio_start_s": 21.0,
+          "audio_end_s": 26.0,
+          "data_start": 283.448275862069,
+          "data_end": 354.31034482758616,
+          "nrmse": 0.4431332475760228,
+          "stuck": false,
+          "expected_mean": 4.242494539129179,
+          "measured_mean": 7.758134358847676
+        },
+        {
+          "audio_start_s": 23.5,
+          "audio_end_s": 28.5,
+          "data_start": 318.87931034482756,
+          "data_end": 389.7413793103448,
+          "nrmse": 0.3660328091123453,
+          "stuck": false,
+          "expected_mean": 4.558032381997197,
+          "measured_mean": 7.447453405418761
+        },
+        {
+          "audio_start_s": 26.0,
+          "audio_end_s": 31.0,
+          "data_start": 354.31034482758616,
+          "data_end": 425.1724137931035,
+          "nrmse": 0.2955378837738507,
+          "stuck": false,
+          "expected_mean": 4.841698230583574,
+          "measured_mean": 7.169346893765204
+        },
+        {
+          "audio_start_s": 28.5,
+          "audio_end_s": 33.5,
+          "data_start": 389.7413793103448,
+          "data_end": 460.60344827586204,
+          "nrmse": 0.23695837352864954,
+          "stuck": false,
+          "expected_mean": 5.079933461532789,
+          "measured_mean": 6.922736378205132
+        },
+        {
+          "audio_start_s": 31.0,
+          "audio_end_s": 36.0,
+          "data_start": 425.1724137931035,
+          "data_end": 496.0344827586207,
+          "nrmse": 0.1692702876424008,
+          "stuck": false,
+          "expected_mean": 5.37799673903852,
+          "measured_mean": 6.6219253836441325
+        },
+        {
+          "audio_start_s": 38.5,
+          "audio_end_s": 43.5,
+          "data_start": 531.4655172413793,
+          "data_end": 602.3275862068965,
+          "nrmse": 0.13179912760924373,
+          "stuck": false,
+          "expected_mean": 6.450163963727758,
+          "measured_mean": 5.5526187446511
+        },
+        {
+          "audio_start_s": 41.0,
+          "audio_end_s": 46.0,
+          "data_start": 566.896551724138,
+          "data_end": 637.7586206896551,
+          "nrmse": 0.21670892978835907,
+          "stuck": false,
+          "expected_mean": 6.828264269526624,
+          "measured_mean": 5.170621500676459
+        },
+        {
+          "audio_start_s": 43.5,
+          "audio_end_s": 48.5,
+          "data_start": 602.3275862068965,
+          "data_end": 673.1896551724138,
+          "nrmse": 0.3133823865762668,
+          "stuck": false,
+          "expected_mean": 7.224262382484948,
+          "measured_mean": 4.779816242143351
+        },
+        {
+          "audio_start_s": 46.0,
+          "audio_end_s": 51.0,
+          "data_start": 637.7586206896551,
+          "data_end": 708.6206896551723,
+          "nrmse": 0.41657791410486816,
+          "stuck": false,
+          "expected_mean": 7.640478783545522,
+          "measured_mean": 4.36334304329522
+        },
+        {
+          "audio_start_s": 48.5,
+          "audio_end_s": 53.5,
+          "data_start": 673.1896551724138,
+          "data_end": 744.051724137931,
+          "nrmse": 0.5313954501877659,
+          "stuck": false,
+          "expected_mean": 8.105922535600085,
+          "measured_mean": 3.8964511227749257
+        },
+        {
+          "audio_start_s": 51.0,
+          "audio_end_s": 56.0,
+          "data_start": 708.6206896551723,
+          "data_end": 779.4827586206897,
+          "nrmse": 0.6457122340706137,
+          "stuck": false,
+          "expected_mean": 8.567585444506078,
+          "measured_mean": 3.4339461686082733
+        },
+        {
+          "audio_start_s": 53.5,
+          "audio_end_s": 58.5,
+          "data_start": 744.051724137931,
+          "data_end": 814.9137931034483,
+          "nrmse": 0.769211600690656,
+          "stuck": false,
+          "expected_mean": 9.059783272449762,
+          "measured_mean": 2.9406419280514284
+        }
+      ],
+      "coverage": 0.988049104699351,
+      "n_points": 389,
+      "diagnosis": []
+    }
+  ],
+  "code_warnings": [],
+  "code_notes": [],
+  "audio_sha256": "5ae945ca216d62c2d8890be66dfaa35bd382273a88eb84db7ced8d809dee34cc",
+  "audio_peak": 0.49998703598976135,
+  "sample_rate": 48000,
+  "duration_s": 60.0,
+  "thresholds": {
+    "spearman_min": 0.95,
+    "pearson_min": 0.95,
+    "nrmse_max": 0.05,
+    "nrmse_affine_max": 0.08,
+    "coverage_min": 0.8,
+    "response_min": 0.25,
+    "relative_variation_min": 0.1,
+    "monotone_min": 0.95,
+    "detail_corr_min": 0.8,
+    "lag_tol_s": 0.15,
+    "lag_tol_tempo_s": 0.5,
+    "lag_drift_tol_s": 0.5,
+    "detail_lag_search_s": 0.42,
+    "detail_lag_drift_tol_s": 0.3,
+    "detail_lag_gain": 0.1,
+    "lag_search_s": 8.0,
+    "lag_segments": 5,
+    "window_s": 5.0,
+    "window_hop_s": 2.5,
+    "drift_nrmse": 0.1,
+    "stuck_ratio": 0.1,
+    "stuck_min_s": 6.0,
+    "min_window_points": 4,
+    "time_gain": 1.5,
+    "outlier_window_frames": 9,
+    "outlier_range_frac": 0.5,
+    "outlier_dilate_frames": 1,
+    "outlier_max_share": 0.02
+  },
+  "notes": []
+}

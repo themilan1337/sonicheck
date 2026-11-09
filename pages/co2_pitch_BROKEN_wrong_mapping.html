@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mauna Loa CO2 as pitch</title>
+<!-- Test page for the sonification checker, made to resemble a page an LLM produces in a sonification workshop. It is not output of a workshop LLM. Data: NOAA GML Mauna Loa monthly mean CO2. -->
+<style>
+  :root { color-scheme: light; }
+  body { font-family: system-ui, sans-serif; margin: 0; padding: 16px; background: #fafafa; color: #222; }
+  main { max-width: 760px; margin: 0 auto; }
+  h1 { font-size: 1.3rem; }
+  button { font-size: 1rem; padding: 10px 18px; min-height: 44px; border: 2px solid #1a4f8b;
+           background: #1a4f8b; color: #fff; border-radius: 6px; cursor: pointer; }
+  button:focus-visible { outline: 3px solid #f5a623; outline-offset: 2px; }
+  #chart { width: 100%; height: 260px; border: 1px solid #bbb; background: #fff; margin-top: 12px; }
+  #status { margin-left: 12px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Mauna Loa CO2 as pitch</h1>
+  <p>CO2 at Mauna Loa mapped to pitch: 310 to 435 ppm becomes 220 to 880 Hz (two octaves, equal steps in octaves).</p>
+  <button id="start" type="button">Start</button>
+  <span id="status" role="status" aria-live="polite">Loading data...</span>
+  <canvas id="chart" role="img" aria-label="Line graph of monthly mean CO2 at Mauna Loa, 1958 to 2026"></canvas>
+</main>
+<script type="application/json" id="sonification-mapping">
+{
+  "schema": "sonification-mapping/1",
+  "page": "co2_pitch_BROKEN_wrong_mapping",
+  "dataset": {
+    "url": "https://gml.noaa.gov/webdata/ccgg/trends/co2/co2_mm_mlo.csv",
+    "column": "average",
+    "unit": "ppm"
+  },
+  "time": {
+    "duration_s": 60.0,
+    "audio_start_s": 1.0,
+    "audio_end_s": 59.0,
+    "map": "index-linear"
+  },
+  "render": {
+    "sample_rate": 48000,
+    "start_selector": "#start"
+  },
+  "channels": [
+    {
+      "id": "co2-pitch",
+      "dimension": "pitch",
+      "audio_param": "OscillatorNode.frequency",
+      "data_range": [
+        310,
+        435
+      ],
+      "output_range": [
+        220,
+        880
+      ],
+      "unit": "Hz",
+      "scale": "log",
+      "polarity": "positive"
+    }
+  ]
+}
+</script>
+<script>
+(function () {
+  'use strict';
+  const MAPPING = JSON.parse(document.getElementById('sonification-mapping').textContent);
+  const TIME = MAPPING.time;
+  const DATA_URL = MAPPING.dataset.url;
+  const COLUMN = 'average';
+  const startBtn = document.getElementById('start');
+  const statusEl = document.getElementById('status');
+  const canvas = document.getElementById('chart');
+  const g = canvas.getContext('2d');
+  let values = [];
+  let ctx = null;
+  let playing = false;
+
+  async function loadData() {
+    statusEl.textContent = 'Downloading data from NOAA...';
+    const res = await fetch(DATA_URL);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const text = await res.text();
+    let col = -1;
+    values = [];
+    for (const raw of text.split('\n')) {
+      const line = raw.trim();
+      if (!line || line.startsWith('#')) continue;
+      const cells = line.split(',');
+      if (col < 0) { col = cells.indexOf(COLUMN); continue; }   // header row
+      const v = parseFloat(cells[col]);
+      if (v > 0) values.push(v);                                // -99.99 marks missing
+    }
+    statusEl.textContent = 'Loaded ' + values.length + ' monthly values';
+    drawChart(0);
+  }
+
+  function clamp01(x) { return Math.max(0, Math.min(1, x)); }
+
+  function drawChart(progress) {
+    const dpr = window.devicePixelRatio || 1;
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    canvas.width = w * dpr; canvas.height = h * dpr;
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.fillStyle = '#fff'; g.fillRect(0, 0, w, h);
+    if (!values.length) return;
+    const lo = Math.min(...values), hi = Math.max(...values), pad = 36;
+    g.strokeStyle = '#1a4f8b'; g.lineWidth = 2; g.beginPath();
+    values.forEach((v, i) => {
+      const x = pad + (i / (values.length - 1)) * (w - 2 * pad);
+      const y = h - pad - ((v - lo) / (hi - lo)) * (h - 2 * pad);
+      if (i === 0) g.moveTo(x, y); else g.lineTo(x, y);
+    });
+    g.stroke();
+    g.fillStyle = '#222'; g.font = '12px sans-serif';
+    g.fillText(Math.round(hi) + ' ppm', 4, pad); g.fillText(Math.round(lo) + ' ppm', 4, h - pad);
+    g.fillStyle = '#c0392b';
+    g.fillRect(pad + progress * (w - 2 * pad) - 1, pad, 2, h - 2 * pad);
+  }
+
+
+  const CH = MAPPING.channels[0];
+  const [DLO, DHI] = CH.data_range;      // CO2 range in ppm
+  const [FLO, FHI] = CH.output_range;    // frequency range in Hz
+  // BUG: data drives the output gain; the oscillator frequency stays at 440 Hz
+  function toFrequency(v) {
+    const n = clamp01((v - DLO) / (DHI - DLO));
+    return FLO * Math.pow(FHI / FLO, n);
+  }
+  function tAt(i) { return TIME.audio_start_s + (TIME.audio_end_s - TIME.audio_start_s) * i / (values.length - 1); }
+
+  function schedule(ctx) {
+    const osc = ctx.createOscillator();
+    const amp = ctx.createGain();
+    osc.type = 'triangle';
+    amp.gain.value = 0.3;
+    osc.connect(amp);
+    amp.connect(ctx.destination);
+    osc.frequency.setValueAtTime(440, 0);
+    values.forEach((v, i) => {
+      osc.frequency.exponentialRampToValueAtTime(440, tAt(i));
+    });
+    amp.gain.setValueAtTime(0.05, 0);
+    values.forEach((v, i) => amp.gain.exponentialRampToValueAtTime(0.05 + 0.3 * clamp01((v - DLO) / (DHI - DLO)), tAt(i)));
+    osc.start(0);
+    osc.stop(TIME.duration_s);
+  }
+
+
+  function animate() {
+    if (!playing || !ctx) return;
+    const t = ctx.currentTime;
+    drawChart(clamp01((t - TIME.audio_start_s) / (TIME.audio_end_s - TIME.audio_start_s)));
+    requestAnimationFrame(animate);
+  }
+
+  function stop() {
+    playing = false;
+    startBtn.textContent = 'Start';
+    statusEl.textContent = 'Stopped';
+    if (ctx && ctx.close) { try { ctx.close(); } catch (e) { /* offline contexts */ } }
+    ctx = null;
+    drawChart(0);
+  }
+
+  async function start() {
+    if (playing) { stop(); return; }
+    try {
+      if (!values.length) await loadData();
+      ctx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: MAPPING.render.sample_rate });
+      schedule(ctx);
+      if (ctx.resume) ctx.resume();
+      playing = true;
+      startBtn.textContent = 'Stop';
+      statusEl.textContent = 'Playing';
+      animate();
+      setTimeout(() => { if (playing) stop(); }, TIME.duration_s * 1000);
+    } catch (e) {
+      statusEl.textContent = 'Error: ' + e.message;
+    }
+  }
+
+  startBtn.addEventListener('click', start);
+  window.addEventListener('resize', () => drawChart(0));
+  loadData().catch(e => { statusEl.textContent = 'Error loading data: ' + e.message; });
+})();
+</script>
+</body>
+</html>

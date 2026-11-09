@@ -1,0 +1,488 @@
+{
+  "page": "block_2",
+  "passed": false,
+  "channels": [
+    {
+      "channel_id": "fm_index",
+      "dimension": "brightness",
+      "unit": "Hz",
+      "scale": "linear",
+      "polarity": "positive",
+      "calibration": "affine",
+      "passed": true,
+      "primary_reason": null,
+      "failures": [],
+      "reason_text": "Follows the declared mapping within the thresholds.",
+      "checks": [
+        {
+          "name": "coverage",
+          "value": 1.0,
+          "threshold": ">= 0.8",
+          "passed": true,
+          "note": ""
+        },
+        {
+          "name": "outlier_frames_dropped",
+          "value": 0.0,
+          "threshold": "<= 2% of frames",
+          "passed": true,
+          "note": "isolated clicks removed before scoring; more than that is kept and scored as measured"
+        },
+        {
+          "name": "relative_variation",
+          "value": 1.0435939118524928,
+          "threshold": ">= 0.100",
+          "passed": true,
+          "note": "spread (p95-p5) relative to the median level"
+        },
+        {
+          "name": "spearman_signed",
+          "value": 0.9990547815553721,
+          "threshold": ">= 0.95",
+          "passed": true,
+          "note": "rank correlation of measurement with data, sign = declared polarity"
+        },
+        {
+          "name": "pearson_signed",
+          "value": 0.986558907282528,
+          "threshold": ">= 0.95",
+          "passed": true,
+          "note": "linear correlation of measurement with expected value, in the declared domain"
+        },
+        {
+          "name": "nrmse",
+          "value": 0.0426124403892861,
+          "threshold": "<= 0.08",
+          "passed": true,
+          "note": "calibration: affine"
+        },
+        {
+          "name": "lag_s",
+          "value": null,
+          "threshold": "|lag| <= 0.15",
+          "passed": null,
+          "note": "not evaluated: not evaluated: the seasonal detail does not correlate with the data"
+        },
+        {
+          "name": "lag_range_s",
+          "value": null,
+          "threshold": "<= 0.3",
+          "passed": null,
+          "note": "not evaluated: not evaluated: the seasonal detail does not correlate with the data"
+        },
+        {
+          "name": "stuck_stretch_s",
+          "value": 0.0,
+          "threshold": "< 6.0",
+          "passed": true,
+          "note": "longest stretch where the measurement is flat while the data moves"
+        },
+        {
+          "name": "trend_agreement",
+          "value": 0.9987484355444305,
+          "threshold": ">= 0.95",
+          "passed": true,
+          "note": "share of 12-month steps of the trend that go the expected way"
+        },
+        {
+          "name": "detail_corr",
+          "value": 0.8629250490680549,
+          "threshold": ">= 0.8",
+          "passed": true,
+          "note": "correlation of month-to-month detail with the data's detail"
+        }
+      ],
+      "calibration_params": {
+        "offset": 143.60355968251187,
+        "gain": 0.4995939087244309,
+        "nrmse_span": 412.16497469765545
+      },
+      "lag_s": null,
+      "segment_lags_s": [
+        -0.06673758958002746,
+        -0.0011652839656636936,
+        0.0005732939180765254,
+        -0.0008729806008667417,
+        -0.004095940184715576
+      ],
+      "drift_windows": [],
+      "coverage": 1.0,
+      "n_points": 2584,
+      "diagnosis": []
+    },
+    {
+      "channel_id": "amplitude",
+      "dimension": "loudness",
+      "unit": "linear gain",
+      "scale": "linear",
+      "polarity": "negative",
+      "calibration": "scale",
+      "passed": false,
+      "primary_reason": "REVERSED",
+      "failures": [
+        "REVERSED"
+      ],
+      "reason_text": "The dimension moves opposite to the declared polarity.",
+      "checks": [
+        {
+          "name": "coverage",
+          "value": 1.0,
+          "threshold": ">= 0.8",
+          "passed": true,
+          "note": ""
+        },
+        {
+          "name": "outlier_frames_dropped",
+          "value": 0.0,
+          "threshold": "<= 2% of frames",
+          "passed": true,
+          "note": "isolated clicks removed before scoring; more than that is kept and scored as measured"
+        },
+        {
+          "name": "relative_variation",
+          "value": 1.6697974253643448,
+          "threshold": ">= 0.100",
+          "passed": true,
+          "note": "spread (p95-p5) relative to the median level"
+        },
+        {
+          "name": "spearman_signed",
+          "value": -0.9999421375132812,
+          "threshold": ">= 0.95",
+          "passed": false,
+          "note": "rank correlation of measurement with data, sign = declared polarity"
+        },
+        {
+          "name": "pearson_signed",
+          "value": -0.9995195494780496,
+          "threshold": ">= 0.95",
+          "passed": false,
+          "note": "linear correlation of measurement with expected value, in the declared domain"
+        },
+        {
+          "name": "nrmse",
+          "value": 0.8028826157990373,
+          "threshold": "<= 0.05",
+          "passed": false,
+          "note": "calibration: scale"
+        },
+        {
+          "name": "lag_s",
+          "value": null,
+          "threshold": "|lag| <= 0.15",
+          "passed": null,
+          "note": "not evaluated: the dimension does not respond or runs the wrong way"
+        },
+        {
+          "name": "lag_range_s",
+          "value": null,
+          "threshold": "<= 0.3",
+          "passed": null,
+          "note": "not evaluated: the dimension does not respond or runs the wrong way"
+        },
+        {
+          "name": "stuck_stretch_s",
+          "value": 0.0,
+          "threshold": "< 6.0",
+          "passed": true,
+          "note": "longest stretch where the measurement is flat while the data moves"
+        },
+        {
+          "name": "alt_scale_nrmse",
+          "value": 0.49617461036715904,
+          "threshold": "<= 0.05 and < 0.5 * nrmse to blame the scale",
+          "passed": false,
+          "note": "same measurement scored against a log mapping"
+        },
+        {
+          "name": "trend_agreement",
+          "value": 0.0,
+          "threshold": ">= 0.95",
+          "passed": false,
+          "note": "share of 12-month steps of the trend that go the expected way"
+        },
+        {
+          "name": "detail_corr",
+          "value": -0.9899420920695521,
+          "threshold": ">= 0.8",
+          "passed": false,
+          "note": "correlation of month-to-month detail with the data's detail"
+        }
+      ],
+      "calibration_params": {
+        "gain": 0.3646250766485705,
+        "nrmse_span": 0.16408128449185674
+      },
+      "lag_s": null,
+      "segment_lags_s": [
+        -0.4179591836734694,
+        -0.4179591836734694,
+        0.4179591836734694,
+        -0.4179591836734694,
+        -0.4179591836734694
+      ],
+      "drift_windows": [
+        {
+          "audio_start_s": 0.0,
+          "audio_end_s": 5.0,
+          "data_start": 0.0,
+          "data_end": 68.5,
+          "nrmse": 0.7333109917866768,
+          "stuck": false,
+          "expected_mean": 0.1731577362299703,
+          "measured_mean": 0.05311092999936254
+        },
+        {
+          "audio_start_s": 2.5,
+          "audio_end_s": 7.5,
+          "data_start": 34.25,
+          "data_end": 102.75,
+          "nrmse": 0.6846834049290645,
+          "stuck": false,
+          "expected_mean": 0.17049572400059906,
+          "measured_mean": 0.058429287824519845
+        },
+        {
+          "audio_start_s": 5.0,
+          "audio_end_s": 10.0,
+          "data_start": 68.5,
+          "data_end": 137.0,
+          "nrmse": 0.6322852566605295,
+          "stuck": false,
+          "expected_mean": 0.16755653334490173,
+          "measured_mean": 0.06422740628206453
+        },
+        {
+          "audio_start_s": 7.5,
+          "audio_end_s": 12.5,
+          "data_start": 102.75,
+          "data_end": 171.25,
+          "nrmse": 0.567960189453934,
+          "stuck": false,
+          "expected_mean": 0.16398652643969355,
+          "measured_mean": 0.07132932900761564
+        },
+        {
+          "audio_start_s": 10.0,
+          "audio_end_s": 15.0,
+          "data_start": 137.0,
+          "data_end": 205.5,
+          "nrmse": 0.4939518836667527,
+          "stuck": false,
+          "expected_mean": 0.15990333296315576,
+          "measured_mean": 0.07954901439505954
+        },
+        {
+          "audio_start_s": 12.5,
+          "audio_end_s": 17.5,
+          "data_start": 171.25,
+          "data_end": 239.75000000000003,
+          "nrmse": 0.4173998608460987,
+          "stuck": false,
+          "expected_mean": 0.15573389289208897,
+          "measured_mean": 0.08803103645873624
+        },
+        {
+          "audio_start_s": 15.0,
+          "audio_end_s": 20.0,
+          "data_start": 205.5,
+          "data_end": 274.0,
+          "nrmse": 0.3316881768440203,
+          "stuck": false,
+          "expected_mean": 0.15092584488798996,
+          "measured_mean": 0.09791873936989794
+        },
+        {
+          "audio_start_s": 17.5,
+          "audio_end_s": 22.5,
+          "data_start": 239.75000000000003,
+          "data_end": 308.25,
+          "nrmse": 0.22971706514057924,
+          "stuck": false,
+          "expected_mean": 0.14526673478993024,
+          "measured_mean": 0.10959438511798548
+        },
+        {
+          "audio_start_s": 20.0,
+          "audio_end_s": 25.0,
+          "data_start": 274.0,
+          "data_end": 342.5,
+          "nrmse": 0.1343735671124641,
+          "stuck": false,
+          "expected_mean": 0.13956720188401228,
+          "measured_mean": 0.12127698708412259
+        },
+        {
+          "audio_start_s": 25.0,
+          "audio_end_s": 30.0,
+          "data_start": 342.5,
+          "data_end": 411.0,
+          "nrmse": 0.12186032508716421,
+          "stuck": false,
+          "expected_mean": 0.12805382154547879,
+          "measured_mean": 0.14380718701800635
+        },
+        {
+          "audio_start_s": 27.5,
+          "audio_end_s": 32.5,
+          "data_start": 376.75,
+          "data_end": 445.24999999999994,
+          "nrmse": 0.18384804261172663,
+          "stuck": false,
+          "expected_mean": 0.12364839714396082,
+          "measured_mean": 0.15198053800782493
+        },
+        {
+          "audio_start_s": 30.0,
+          "audio_end_s": 35.0,
+          "data_start": 411.0,
+          "data_end": 479.50000000000006,
+          "nrmse": 0.265572657386556,
+          "stuck": false,
+          "expected_mean": 0.11873668626631544,
+          "measured_mean": 0.1606459017429087
+        },
+        {
+          "audio_start_s": 32.5,
+          "audio_end_s": 37.5,
+          "data_start": 445.24999999999994,
+          "data_end": 513.75,
+          "nrmse": 0.37292222996276986,
+          "stuck": false,
+          "expected_mean": 0.11204822615126746,
+          "measured_mean": 0.17203949523526568
+        },
+        {
+          "audio_start_s": 35.0,
+          "audio_end_s": 40.0,
+          "data_start": 479.50000000000006,
+          "data_end": 548.0,
+          "nrmse": 0.48078467559289084,
+          "stuck": false,
+          "expected_mean": 0.10529388670459895,
+          "measured_mean": 0.18334782109704129
+        },
+        {
+          "audio_start_s": 37.5,
+          "audio_end_s": 42.5,
+          "data_start": 513.75,
+          "data_end": 582.25,
+          "nrmse": 0.5987726256281274,
+          "stuck": false,
+          "expected_mean": 0.09826630154969394,
+          "measured_mean": 0.19547684683843894
+        },
+        {
+          "audio_start_s": 40.0,
+          "audio_end_s": 45.0,
+          "data_start": 548.0,
+          "data_end": 616.5,
+          "nrmse": 0.7263706410339613,
+          "stuck": false,
+          "expected_mean": 0.09083393478083109,
+          "measured_mean": 0.20913109862527182
+        },
+        {
+          "audio_start_s": 42.5,
+          "audio_end_s": 47.5,
+          "data_start": 582.25,
+          "data_end": 650.75,
+          "nrmse": 0.8562519362807843,
+          "stuck": false,
+          "expected_mean": 0.08374980090189543,
+          "measured_mean": 0.22336238615734633
+        },
+        {
+          "audio_start_s": 45.0,
+          "audio_end_s": 50.0,
+          "data_start": 616.5,
+          "data_end": 685.0,
+          "nrmse": 1.0030227716852527,
+          "stuck": false,
+          "expected_mean": 0.07622920405067077,
+          "measured_mean": 0.2398276784353786
+        },
+        {
+          "audio_start_s": 47.5,
+          "audio_end_s": 52.5,
+          "data_start": 650.75,
+          "data_end": 719.25,
+          "nrmse": 1.1748519600111518,
+          "stuck": false,
+          "expected_mean": 0.06760439698241387,
+          "measured_mean": 0.25939101396605024
+        },
+        {
+          "audio_start_s": 50.0,
+          "audio_end_s": 55.0,
+          "data_start": 685.0,
+          "data_end": 753.5,
+          "nrmse": 1.3506457569593622,
+          "stuck": false,
+          "expected_mean": 0.058453179475587466,
+          "measured_mean": 0.2793422757886177
+        },
+        {
+          "audio_start_s": 52.5,
+          "audio_end_s": 57.5,
+          "data_start": 719.25,
+          "data_end": 787.75,
+          "nrmse": 1.5068849301424831,
+          "stuck": false,
+          "expected_mean": 0.04965197582079061,
+          "measured_mean": 0.2964245267212391
+        },
+        {
+          "audio_start_s": 55.0,
+          "audio_end_s": 60.0,
+          "data_start": 753.5,
+          "data_end": 822.0,
+          "nrmse": 1.6599342196357094,
+          "stuck": false,
+          "expected_mean": 0.04020646116829518,
+          "measured_mean": 0.3120943242727324
+        }
+      ],
+      "coverage": 1.0,
+      "n_points": 2584,
+      "diagnosis": []
+    }
+  ],
+  "code_warnings": [],
+  "code_notes": [],
+  "audio_sha256": "4f927b8ea6265cd70cd8a0f42c06e1b789e61eee5a8cb78977f7571c428c8594",
+  "audio_peak": 0.4730141758918762,
+  "sample_rate": 48000,
+  "duration_s": 60.0,
+  "thresholds": {
+    "spearman_min": 0.95,
+    "pearson_min": 0.95,
+    "nrmse_max": 0.05,
+    "nrmse_affine_max": 0.08,
+    "coverage_min": 0.8,
+    "response_min": 0.25,
+    "relative_variation_min": 0.1,
+    "monotone_min": 0.95,
+    "detail_corr_min": 0.8,
+    "lag_tol_s": 0.15,
+    "lag_tol_tempo_s": 0.5,
+    "lag_drift_tol_s": 0.5,
+    "detail_lag_search_s": 0.42,
+    "detail_lag_drift_tol_s": 0.3,
+    "detail_lag_gain": 0.1,
+    "lag_search_s": 8.0,
+    "lag_segments": 5,
+    "window_s": 5.0,
+    "window_hop_s": 2.5,
+    "drift_nrmse": 0.1,
+    "stuck_ratio": 0.1,
+    "stuck_min_s": 6.0,
+    "min_window_points": 4,
+    "time_gain": 1.5,
+    "outlier_window_frames": 9,
+    "outlier_range_frac": 0.5,
+    "outlier_dilate_frames": 1,
+    "outlier_max_share": 0.02
+  },
+  "notes": []
+}

@@ -1,0 +1,23 @@
+page,source,dimension,verdict,primary_reason,rank_corr,linear_corr,nrmse,lag_s,trend_agreement,detail_corr,scheduled_values_check
+block_1,own block,brightness,PASS,,0.9994,0.9985,0.0147,0.04867,0.9987,0.8646,
+block_1,own block,loudness,PASS,,0.9996,0.9994,0.00983,0.05041,1,0.9131,
+block_1 (node-named),node-named copy,brightness,PASS,,0.9994,0.9985,0.0147,0.04867,0.9987,0.8646,"fm_index: the GainNode.gain values the page scheduled do NOT follow the declared mapping (n=2998 events, nrmse 0.007, rank corr +1.000); this checks the code, not the sound"
+block_1 (node-named),node-named copy,loudness,PASS,,0.9996,0.9994,0.00983,0.05041,1,0.9131,"loudness: the GainNode.gain values the page scheduled do NOT follow the declared mapping (n=2998 events, nrmse 0.007, rank corr +1.000); this checks the code, not the sound"
+block_1 (control),CONTROL (polarity flipped),brightness,PASS,,0.9994,0.9985,0.0147,0.04867,0.9987,0.8646,
+block_1 (control),CONTROL (polarity flipped),loudness,FAIL,REVERSED,-0.9996,-0.9994,0.8392,,0,-0.9131,
+block_2,own block,brightness,PASS,,0.9991,0.9866,0.04261,,0.9987,0.8629,
+block_2,own block,loudness,PASS,,0.9999,0.9995,0.008077,0.00183,1,0.9899,
+block_2 (node-named),node-named copy,brightness,PASS,,0.9991,0.9866,0.04261,,0.9987,0.8629,"fm_index: the GainNode.gain values the page scheduled follow the declared mapping (n=3001 events, nrmse 0.000, rank corr +1.000); this checks the code, not the sound"
+block_2 (node-named),node-named copy,loudness,PASS,,0.9999,0.9995,0.008077,0.00183,1,0.9899,"amplitude: the GainNode.gain values the page scheduled follow the declared mapping (n=3001 events, nrmse 0.000, rank corr +1.000); this checks the code, not the sound"
+block_2 (control),CONTROL (polarity flipped),brightness,PASS,,0.9991,0.9866,0.04261,,0.9987,0.8629,
+block_2 (control),CONTROL (polarity flipped),loudness,FAIL,REVERSED,-0.9999,-0.9995,0.8029,,0,-0.9899,
+block_3,own block,brightness,PASS,,0.9998,0.9974,0.01873,-0.001324,1,0.9248,
+block_3,own block,loudness,PASS,,1,0.9998,0.005124,0.001454,1,0.9938,
+block_3 (node-named),node-named copy,brightness,PASS,,0.9998,0.9974,0.01873,-0.001324,1,0.9248,"fm-index: the GainNode.gain values the page scheduled follow the declared mapping (n=3001 events, nrmse 0.000, rank corr +1.000); this checks the code, not the sound"
+block_3 (node-named),node-named copy,loudness,PASS,,1,0.9998,0.005124,0.001454,1,0.9938,"amplitude: the GainNode.gain values the page scheduled follow the declared mapping (n=3001 events, nrmse 0.000, rank corr +1.000); this checks the code, not the sound"
+block_3 (control),CONTROL (polarity flipped),brightness,PASS,,0.9998,0.9974,0.01873,-0.001324,1,0.9248,
+block_3 (control),CONTROL (polarity flipped),loudness,FAIL,REVERSED,-1,-0.9998,0.8425,,0,-0.9938,
+original_1,our sidecar,loudness,FAIL,NOT_MONOTONE,0.9924,0.9883,0.04618,,0.9237,0.7591,"amplitude: the GainNode.gain values the page scheduled follow the declared mapping (n=4501 events, nrmse 0.000, rank corr +1.000); this checks the code, not the sound"
+original_1,our sidecar,brightness,FAIL,SATURATION,0.5363,0.7713,0.2302,,0.4981,0.4286,"fm-depth: the GainNode.gain values the page scheduled follow the declared mapping (n=4501 events, nrmse 0.000, rank corr +1.000); this checks the code, not the sound"
+original_2,our sidecar,loudness,PASS,,0.9984,0.9891,0.04159,0.003056,0.9599,0.8491,"amplitude: the GainNode.gain values the page scheduled follow the declared mapping (n=3001 events, nrmse 0.000, rank corr +1.000); this checks the code, not the sound"
+original_2,our sidecar,brightness,FAIL,NOT_MONOTONE,0.9949,0.9868,0.0458,,0.8944,0.7313,"fm-depth: the GainNode.gain values the page scheduled follow the declared mapping (n=3000 events, nrmse 0.000, rank corr +1.000); this checks the code, not the sound"

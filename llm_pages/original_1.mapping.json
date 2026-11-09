@@ -1,0 +1,56 @@
+{
+  "schema": "sonification-mapping/1",
+  "declared_by": "the sonicheck authors, read from the page's own code; the page carries no mapping block. Not the page author's claim.",
+  "dataset": {
+    "url": "https://gml.noaa.gov/webdata/ccgg/trends/co2/co2_mm_mlo.csv",
+    "column": "average",
+    "unit": "ppm"
+  },
+  "time": {
+    "duration_s": 91,
+    "audio_start_s": 0.05,
+    "audio_end_s": 90.05,
+    "map": "index-linear"
+  },
+  "render": {
+    "sample_rate": 48000,
+    "start_selector": "#btn",
+    "virtual_clock": true
+  },
+  "channels": [
+    {
+      "id": "amplitude",
+      "dimension": "loudness",
+      "audio_param": "GainNode.gain",
+      "data_range": [
+        312.42,
+        432.34
+      ],
+      "output_range": [
+        0.04,
+        0.3
+      ],
+      "unit": "gain",
+      "scale": "log",
+      "polarity": "positive",
+      "node": "GainNode#2"
+    },
+    {
+      "id": "fm-depth",
+      "dimension": "brightness",
+      "audio_param": "GainNode.gain",
+      "data_range": [
+        312.42,
+        432.34
+      ],
+      "output_range": [
+        11,
+        1760
+      ],
+      "unit": "Hz deviation",
+      "scale": "log",
+      "polarity": "positive",
+      "node": "GainNode#1"
+    }
+  ]
+}

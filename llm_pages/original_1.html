@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mauna Loa CO₂ sonification</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin:0; font:15px system-ui,sans-serif; background:#10141a; color:#dfe6ee;
+         display:flex; flex-direction:column; min-height:100vh; padding:16px; box-sizing:border-box; gap:12px; }
+  h1 { font-size:1.1rem; margin:0; font-weight:600; }
+  #status, #readout { font-variant-numeric:tabular-nums; color:#9fb0c3; min-height:1.3em; }
+  .row { display:flex; flex-wrap:wrap; gap:16px; align-items:center; }
+  button { font:inherit; padding:10px 28px; border-radius:8px; border:0; background:#2f81f7; color:#fff; cursor:pointer; }
+  button:disabled { background:#2b3340; color:#7d8794; cursor:default; }
+  button.stop { background:#d1453b; }
+  label { display:flex; gap:10px; align-items:center; flex:1 1 280px; }
+  input[type=range] { flex:1; }
+  #wrap { flex:1; min-height:260px; position:relative; }
+  canvas { position:absolute; inset:0; width:100%; height:100%; background:#0b0e13; border-radius:8px; }
+  #fallback { display:none; }
+</style>
+<body>
+<h1>Mauna Loa atmospheric CO₂ (NOAA GML monthly record) as FM synthesis</h1>
+<div class="row">
+  <button id="btn" disabled>Start</button>
+  <label>Update interval
+    <input id="rate" type="range" min="1" max="50" step="1" value="20">
+    <span id="rateTxt" style="width:4.5em">20 ms</span>
+  </label>
+</div>
+<div id="status">Loading NOAA data…</div>
+<div id="fallback" class="row">
+  <span>Download blocked (CORS?). Save
+  <a href="https://gml.noaa.gov/webdata/ccgg/trends/co2/co2_mm_mlo.csv" style="color:#6cb6ff">co2_mm_mlo.csv</a>
+  and load it here:</span>
+  <input id="file" type="file" accept=".csv,.txt">
+</div>
+<div id="readout"></div>
+<div id="wrap"><canvas id="cv"></canvas></div>
+
+<script>
+"use strict";
+const URLS = [
+  "https://gml.noaa.gov/webdata/ccgg/trends/co2/co2_mm_mlo.csv",
+  "https://gml.noaa.gov/webdata/ccgg/trends/co2/co2_mm_mlo.txt",
+];
+const DURATION = 90;          // seconds to play the whole record
+const CARRIER = 220, MODF = 220; // Hz, 1:1 ratio -> harmonic FM
+const LOOK = 0.05, PUMP_MS = 10; // scheduler lookahead (s) / timer period (ms)
+const MIN_V = 1e-4;           // exponential ramps need non-zero values
+
+const $ = id => document.getElementById(id);
+const btn = $("btn"), rate = $("rate"), rateTxt = $("rateTxt");
+const cv = $("cv"), g = cv.getContext("2d");
+
+let data = [], vmin = 0, vmax = 1;           // data: [{x: decimal year, v: ppm}]
+let ctx = null, modG, out, t0, nextT, timer, raf, running = false, ending = false;
+
+/* ---------- data ---------- */
+function parse(text) {
+  const rows = [];
+  for (const line of text.split(/\r?\n/)) {
+    if (!line || line[0] === "#") continue;
+    const c = line.split(",").map(s => parseFloat(s));
+    if (c.length < 4 || isNaN(c[0])) continue;           // header / junk
+    const v = c[3] > 0 ? c[3] : (c[4] > 0 ? c[4] : NaN);  // -9.99 = missing
+    if (!isNaN(v)) rows.push({ x: c[2], v });
+  }
+  return rows;
+}
+function setData(rows) {
+  data = rows;
+  vmin = Math.min(...rows.map(r => r.v));
+  vmax = Math.max(...rows.map(r => r.v));
+  $("status").textContent =
+    `${rows.length} monthly values, ${rows[0].x.toFixed(1)}–${rows.at(-1).x.toFixed(1)}, ` +
+    `${vmin.toFixed(1)}–${vmax.toFixed(1)} ppm`;
+  $("fallback").style.display = "none";
+  btn.disabled = false;
+  draw(0);
+}
+async function load() {
+  for (const u of URLS) {
+    try {
+      const r = await fetch(u, { cache: "no-cache" });
+      if (!r.ok) throw new Error(r.status);
+      const rows = parse(await r.text());
+      if (rows.length > 100) return setData(rows);
+    } catch (e) { console.warn("fetch failed", u, e); }
+  }
+  $("status").textContent = "Could not download from NOAA.";
+  $("fallback").style.display = "flex";
+}
+$("file").onchange = async e => {
+  const rows = parse(await e.target.files[0].text());
+  if (rows.length > 100) setData(rows); else $("status").textContent = "File not recognised.";
+};
+
+/* ---------- mapping ---------- */
+const valAt = pos => {                       // linear interpolation between months
+  const i = Math.min(Math.floor(pos), data.length - 2), f = pos - i;
+  return data[i].v + (data[i + 1].v - data[i].v) * f;
+};
+const xAt = pos => {
+  const i = Math.min(Math.floor(pos), data.length - 2), f = pos - i;
+  return data[i].x + (data[i + 1].x - data[i].x) * f;
+};
+const norm = v => (v - vmin) / (vmax - vmin);
+const indexOf = n => 0.05 * Math.pow(160, n);   // FM index 0.05 .. 8
+const ampOf   = n => 0.04 * Math.pow(7.5, n);   // gain 0.04 .. 0.30
+
+/* ---------- audio ---------- */
+function start() {
+  ctx = new AudioContext({ sampleRate: 48000, latencyHint: "interactive" });
+  const car = ctx.createOscillator(), mod = ctx.createOscillator();
+  modG = ctx.createGain(); out = ctx.createGain();
+  car.frequency.value = CARRIER; mod.frequency.value = MODF;
+  mod.connect(modG).connect(car.frequency);      // modulator -> carrier frequency
+  car.connect(out).connect(ctx.destination);
+
+  t0 = ctx.currentTime + 0.05; nextT = t0; ending = false;
+  const n0 = norm(data[0].v);
+  modG.gain.setValueAtTime(Math.max(MIN_V, indexOf(n0) * MODF), t0);
+  out.gain.setValueAtTime(Math.max(MIN_V, ampOf(n0)), t0);
+  car.start(); mod.start();
+
+  running = true; btn.textContent = "Stop"; btn.classList.add("stop");
+  timer = setInterval(pump, PUMP_MS); pump();
+  raf = requestAnimationFrame(frame);
+  $("status").textContent += `  ·  audio ${ctx.sampleRate} Hz`;
+}
+function pump() {
+  if (ending) return;
+  while (nextT < ctx.currentTime + LOOK) {
+    const step = rate.value / 1000;               // read live: slider applies in real time
+    const tn = nextT + step;
+    const pos = (tn - t0) / DURATION * (data.length - 1);
+    if (pos >= data.length - 1) {                 // end of record: last point, fade, stop
+      const n = norm(data.at(-1).v);
+      modG.gain.exponentialRampToValueAtTime(Math.max(MIN_V, indexOf(n) * MODF), tn);
+      out.gain.exponentialRampToValueAtTime(Math.max(MIN_V, ampOf(n)), tn);
+      out.gain.exponentialRampToValueAtTime(MIN_V, tn + 0.3);
+      ending = true;
+      setTimeout(stop, Math.max(0, (tn + 0.35 - ctx.currentTime) * 1000));
+      return;
+    }
+    const n = norm(valAt(pos));
+    modG.gain.exponentialRampToValueAtTime(Math.max(MIN_V, indexOf(n) * MODF), tn);
+    out.gain.exponentialRampToValueAtTime(Math.max(MIN_V, ampOf(n)), tn);
+    nextT = tn;
+  }
+}
+function stop() {
+  if (!running) return;
+  running = false; clearInterval(timer); cancelAnimationFrame(raf);
+  const c = ctx, now = c.currentTime;
+  out.gain.cancelScheduledValues(now);
+  out.gain.setTargetAtTime(MIN_V, now, 0.01);    // short fade, no click
+  setTimeout(() => c.close(), 150);
+  btn.textContent = "Start"; btn.classList.remove("stop");
+  $("readout").textContent = ""; draw(0);        // reset playback to the start of the data
+}
+btn.onclick = () => running ? stop() : start();
+rate.oninput = () => rateTxt.textContent = rate.value + " ms";
+
+/* ---------- graph ---------- */
+function frame() {
+  if (!running) return;
+  const p = Math.min(Math.max((ctx.currentTime - t0) / DURATION, 0), 1) * (data.length - 1);
+  draw(p);
+  const v = valAt(Math.min(p, data.length - 1.0001)), n = norm(v);
+  $("readout").textContent =
+    `${xAt(Math.min(p, data.length - 1.0001)).toFixed(2)}  ·  ${v.toFixed(2)} ppm  ·  ` +
+    `FM index ${indexOf(n).toFixed(2)}  ·  gain ${ampOf(n).toFixed(3)}`;
+  raf = requestAnimationFrame(frame);
+}
+function fit() {
+  const d = devicePixelRatio || 1;
+  cv.width = cv.clientWidth * d; cv.height = cv.clientHeight * d;
+  g.setTransform(d, 0, 0, d, 0, 0);
+  if (data.length) draw(running ? Math.min(Math.max((ctx.currentTime - t0) / DURATION, 0), 1) * (data.length - 1) : 0);
+}
+new ResizeObserver(fit).observe($("wrap"));
+function draw(pos) {
+  const W = cv.clientWidth, H = cv.clientHeight, L = 52, R = 12, T = 12, B = 26;
+  g.clearRect(0, 0, W, H);
+  if (!data.length) return;
+  const x0 = data[0].x, x1 = data.at(-1).x;
+  const lo = Math.floor(vmin / 10) * 10, hi = Math.ceil(vmax / 10) * 10;
+  const X = x => L + (x - x0) / (x1 - x0) * (W - L - R);
+  const Y = v => T + (1 - (v - lo) / (hi - lo)) * (H - T - B);
+  g.font = "12px system-ui"; g.fillStyle = "#7d8794"; g.strokeStyle = "#1f2733"; g.lineWidth = 1;
+  g.textAlign = "right"; g.textBaseline = "middle";
+  for (let v = lo; v <= hi; v += 20) { g.beginPath(); g.moveTo(L, Y(v)); g.lineTo(W - R, Y(v)); g.stroke(); g.fillText(v + "", L - 6, Y(v)); }
+  g.textAlign = "center"; g.textBaseline = "top";
+  for (let y = Math.ceil(x0 / 10) * 10; y <= x1; y += 10) { g.beginPath(); g.moveTo(X(y), T); g.lineTo(X(y), H - B); g.stroke(); g.fillText(y, X(y), H - B + 6); }
+  g.save(); g.translate(12, (T + H - B) / 2); g.rotate(-Math.PI / 2); g.textBaseline = "middle"; g.fillText("CO₂ ppm", 0, 0); g.restore();
+  g.beginPath();
+  data.forEach((r, i) => i ? g.lineTo(X(r.x), Y(r.v)) : g.moveTo(X(r.x), Y(r.v)));
+  g.strokeStyle = "#58a6ff"; g.lineWidth = 1.5; g.stroke();
+  if (pos > 0 || running) {                       // playhead
+    const px = X(xAt(Math.min(pos, data.length - 1.0001))), py = Y(valAt(Math.min(pos, data.length - 1.0001)));
+    g.strokeStyle = "#ffb454"; g.beginPath(); g.moveTo(px, T); g.lineTo(px, H - B); g.stroke();
+    g.fillStyle = "#ffb454"; g.beginPath(); g.arc(px, py, 4, 0, 7); g.fill();
+  }
+}
+
+load();
+</script>
+</body>
+</html>

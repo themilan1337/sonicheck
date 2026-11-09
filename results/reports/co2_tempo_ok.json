@@ -1,0 +1,142 @@
+{
+  "page": "co2_tempo_ok",
+  "passed": true,
+  "channels": [
+    {
+      "channel_id": "co2-tempo",
+      "dimension": "tempo",
+      "unit": "clicks per second",
+      "scale": "linear",
+      "polarity": "positive",
+      "calibration": "none",
+      "passed": true,
+      "primary_reason": null,
+      "failures": [],
+      "reason_text": "Follows the declared mapping within the thresholds.",
+      "checks": [
+        {
+          "name": "coverage",
+          "value": 0.9966565016811323,
+          "threshold": ">= 0.8",
+          "passed": true,
+          "note": ""
+        },
+        {
+          "name": "response",
+          "value": 1.0223590733536185,
+          "threshold": ">= 0.25",
+          "passed": true,
+          "note": "measured spread (p95-p5) / expected spread"
+        },
+        {
+          "name": "spearman_signed",
+          "value": 0.9980894333347264,
+          "threshold": ">= 0.95",
+          "passed": true,
+          "note": "rank correlation of measurement with data, sign = declared polarity"
+        },
+        {
+          "name": "pearson_signed",
+          "value": 0.9984059264644297,
+          "threshold": ">= 0.95",
+          "passed": true,
+          "note": "linear correlation of measurement with expected value, in the declared domain"
+        },
+        {
+          "name": "nrmse",
+          "value": 0.015063677397019436,
+          "threshold": "<= 0.05",
+          "passed": true,
+          "note": "calibration: none"
+        },
+        {
+          "name": "lag_s",
+          "value": 0.010884353741353436,
+          "threshold": "|lag| <= 0.5",
+          "passed": true,
+          "note": "best constant delay (positive = sound late); from the values; the declared mapping fixes the absolute alignment"
+        },
+        {
+          "name": "lag_range_s",
+          "value": 0.0,
+          "threshold": "<= 0.5",
+          "passed": true,
+          "note": "spread of the best delay over 5 segments of the record"
+        },
+        {
+          "name": "stuck_stretch_s",
+          "value": 0.0,
+          "threshold": "< 6.0",
+          "passed": true,
+          "note": "longest stretch where the measurement is flat while the data moves"
+        },
+        {
+          "name": "trend_agreement",
+          "value": null,
+          "threshold": "n/a",
+          "passed": null,
+          "note": "not computed: tempo has fewer than one event per data month"
+        },
+        {
+          "name": "detail_corr",
+          "value": null,
+          "threshold": "n/a",
+          "passed": null,
+          "note": "not computed: tempo has fewer than one event per data month"
+        }
+      ],
+      "calibration_params": {
+        "nrmse_span": 8.0
+      },
+      "lag_s": 0.010884353741353436,
+      "segment_lags_s": [
+        0.010884353741353436,
+        0.010884353741353436,
+        -0.01233560090717134,
+        0.010884353741353436,
+        0.010884353741353436
+      ],
+      "drift_windows": [],
+      "coverage": 0.9966565016811323,
+      "n_points": 305,
+      "diagnosis": []
+    }
+  ],
+  "code_warnings": [],
+  "code_notes": [],
+  "audio_sha256": "1f69f8780a36274daf534de3b5cda5f982c948d3f51489971c4a83b8725d4fda",
+  "audio_peak": 0.49993258714675903,
+  "sample_rate": 48000,
+  "duration_s": 60.0,
+  "thresholds": {
+    "spearman_min": 0.95,
+    "pearson_min": 0.95,
+    "nrmse_max": 0.05,
+    "nrmse_affine_max": 0.08,
+    "coverage_min": 0.8,
+    "response_min": 0.25,
+    "relative_variation_min": 0.1,
+    "monotone_min": 0.95,
+    "detail_corr_min": 0.8,
+    "lag_tol_s": 0.15,
+    "lag_tol_tempo_s": 0.5,
+    "lag_drift_tol_s": 0.5,
+    "detail_lag_search_s": 0.42,
+    "detail_lag_drift_tol_s": 0.3,
+    "detail_lag_gain": 0.1,
+    "lag_search_s": 8.0,
+    "lag_segments": 5,
+    "window_s": 5.0,
+    "window_hop_s": 2.5,
+    "drift_nrmse": 0.1,
+    "stuck_ratio": 0.1,
+    "stuck_min_s": 6.0,
+    "min_window_points": 4,
+    "time_gain": 1.5,
+    "outlier_window_frames": 9,
+    "outlier_range_frac": 0.5,
+    "outlier_dilate_frames": 1,
+    "outlier_max_share": 0.02
+  },
+  "notes": []
+}

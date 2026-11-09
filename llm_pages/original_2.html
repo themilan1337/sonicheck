@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mauna Loa CO₂ sonification</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; min-height: 100vh; display: flex; flex-direction: column;
+         font: 15px system-ui, sans-serif; background: #10141a; color: #e6e9ee; }
+  header, .controls { padding: 12px 16px; }
+  h1 { font-size: 18px; margin: 0 0 4px; }
+  #status { color: #8fa1b8; font-size: 13px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
+  button { font: inherit; padding: 8px 22px; border-radius: 6px; border: 0;
+           background: #3b82f6; color: #fff; cursor: pointer; min-width: 90px; }
+  button:disabled { background: #334155; cursor: default; }
+  button.stop { background: #dc2626; }
+  label { display: flex; gap: 8px; align-items: center; }
+  input[type=range] { width: min(320px, 60vw); }
+  #wrap { flex: 1; min-height: 240px; position: relative; margin: 0 16px 16px; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #fallback { display: none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Mauna Loa atmospheric CO₂ — sonification</h1>
+  <div id="status">Loading NOAA data…</div>
+</header>
+
+<div class="controls">
+  <button id="go" disabled>Start</button>
+  <label>Update interval
+    <input id="rate" type="range" min="1" max="50" step="1" value="20">
+    <span id="rateLabel"></span>
+  </label>
+  <input id="fallback" type="file" accept=".csv,.txt">
+</div>
+
+<div id="wrap"><canvas id="cv"></canvas></div>
+
+<script>
+const URLS = [
+  'https://gml.noaa.gov/webdata/ccgg/trends/co2/co2_mm_mlo.csv',
+  'https://gml.noaa.gov/webdata/ccgg/trends/co2/co2_mm_mlo.txt',
+];
+const DURATION  = 60;    // seconds to play the whole record
+const CARRIER   = 220;   // Hz
+const RATIO     = 1;     // modulator/carrier frequency ratio
+const LOOKAHEAD = 0.15;  // s of audio events scheduled ahead
+const TICK      = 25;    // ms between scheduler wake-ups
+const MIN_V = 1e-4;      // exponential ramps need non-zero values
+
+const $ = id => document.getElementById(id);
+let T = [], V = [], vmin = 0, vmax = 1;
+
+// ---------- data ----------
+function parse(text) {
+  const t = [], v = [];
+  for (const line of text.split(/\r?\n/)) {
+    if (!line.trim() || line.trim()[0] === '#') continue;
+    const c = line.trim().split(/[\s,]+/).map(Number);
+    if (c.length < 4 || !(c[0] > 1900) || c.some(isNaN)) continue; // skips CSV header too
+    t.push(c[2]);                       // decimal date
+    v.push(c[3] > 0 ? c[3] : NaN);      // monthly mean; NOAA uses -99.99 for missing
+  }
+  for (let i = 0; i < v.length; i++) {  // fill gaps linearly in time
+    if (!isNaN(v[i])) continue;
+    let a = i - 1, b = i + 1;
+    while (b < v.length && isNaN(v[b])) b++;
+    v[i] = a < 0 ? v[b] : b >= v.length ? v[a]
+         : v[a] + (v[b] - v[a]) * (t[i] - t[a]) / (t[b] - t[a]);
+  }
+  return [t, v];
+}
+
+function setData(text) {
+  [T, V] = parse(text);
+  if (T.length < 10) throw new Error('no data rows found');
+  vmin = Math.min(...V); vmax = Math.max(...V);
+  $('status').textContent =
+    `${T.length} monthly values, ${T[0].toFixed(2)}–${T.at(-1).toFixed(2)}, ` +
+    `${vmin.toFixed(1)}–${vmax.toFixed(1)} ppm. Plays in ${DURATION} s.`;
+  $('go').disabled = false;
+  $('fallback').style.display = 'none';
+}
+
+async function load() {
+  for (const u of URLS) {
+    try {
+      const r = await fetch(u);
+      if (!r.ok) throw new Error(r.status);
+      return setData(await r.text());
+    } catch (e) { console.warn('fetch failed', u, e); }
+  }
+  $('status').textContent =
+    'Could not download from NOAA (browser blocked it or you are offline). ' +
+    'Download co2_mm_mlo.csv from gml.noaa.gov/ccgg/trends/data.html and pick it here:';
+  $('fallback').style.display = 'block';
+}
+$('fallback').onchange = async e => {
+  try { setData(await e.target.files[0].text()); }
+  catch (err) { $('status').textContent = 'Bad file: ' + err.message; }
+};
+
+function valueAt(d) {
+  let lo = 0, hi = T.length - 1;
+  if (d <= T[0]) return V[0];
+  if (d >= T[hi]) return V[hi];
+  while (hi - lo > 1) { const m = (lo + hi) >> 1; T[m] <= d ? lo = m : hi = m; }
+  return V[lo] + (V[hi] - V[lo]) * (d - T[lo]) / (T[hi] - T[lo]);
+}
+
+// ppm -> FM index (0.2..8) and amplitude (0.03..0.33)
+function params(ppm) {
+  const n = (ppm - vmin) / (vmax - vmin);
+  return { index: 0.2 + n * 7.8, amp: 0.03 + n * 0.30 };
+}
+
+// ---------- audio ----------
+let ctx, car, mod, modGain, amp;
+let playing = false, t0 = 0, nextT = 0, endT = 0, timer = 0;
+
+function schedule(p, t) {
+  modGain.gain.exponentialRampToValueAtTime(p.index * CARRIER * RATIO, t); // deviation = index * fm
+  amp.gain.exponentialRampToValueAtTime(p.amp, t);
+}
+
+function pump() {
+  const dt = $('rate').value / 1000;   // read every tick: slider applies in real time
+  while (nextT < ctx.currentTime + LOOKAHEAD) {
+    nextT += dt;
+    const f = (nextT - t0) / DURATION;
+    if (f >= 1) {                       // end of record: land on last value, fade out
+      const t = t0 + DURATION;
+      schedule(params(V.at(-1)), t);
+      amp.gain.exponentialRampToValueAtTime(MIN_V, t + 0.1);
+      endT = t + 0.15;
+      clearInterval(timer);
+      return;
+    }
+    schedule(params(valueAt(T[0] + f * (T.at(-1) - T[0]))), nextT);
+  }
+}
+
+function start() {
+  ctx ??= new AudioContext({ sampleRate: 48000 });
+  ctx.resume();
+  car = ctx.createOscillator();  car.frequency.value = CARRIER;
+  mod = ctx.createOscillator();  mod.frequency.value = CARRIER * RATIO;
+  modGain = ctx.createGain();    amp = ctx.createGain();
+  mod.connect(modGain).connect(car.frequency);
+  car.connect(amp).connect(ctx.destination);
+
+  const now = ctx.currentTime, p = params(V[0]);
+  t0 = nextT = now + 0.05; endT = 0;
+  modGain.gain.setValueAtTime(p.index * CARRIER * RATIO, now);
+  amp.gain.setValueAtTime(MIN_V, now);
+  amp.gain.exponentialRampToValueAtTime(p.amp, t0);   // 50 ms fade-in
+  car.start(now); mod.start(now);
+
+  playing = true;
+  timer = setInterval(pump, TICK); pump();
+  $('go').textContent = 'Stop'; $('go').classList.add('stop');
+  $('status').textContent = `Playing at ${ctx.sampleRate} Hz sample rate`;
+}
+
+function stop() {
+  clearInterval(timer);
+  if (car) {
+    const n = ctx.currentTime;
+    amp.gain.cancelScheduledValues(n);
+    amp.gain.setValueAtTime(Math.max(amp.gain.value, MIN_V), n);
+    amp.gain.exponentialRampToValueAtTime(MIN_V, n + 0.03);  // click-free stop
+    car.stop(n + 0.05); mod.stop(n + 0.05); car = null;
+  }
+  playing = false;                      // playhead resets to start
+  $('go').textContent = 'Start'; $('go').classList.remove('stop');
+}
+$('go').onclick = () => playing ? stop() : start();
+
+const rateLabel = () => {
+  const ms = $('rate').value;
+  $('rateLabel').textContent = `${ms} ms (${Math.round(1000 / ms)} updates/s)`;
+};
+$('rate').oninput = rateLabel; rateLabel();
+
+// ---------- graph ----------
+const cv = $('cv');
+new ResizeObserver(() => {
+  const d = devicePixelRatio || 1;
+  cv.width = cv.clientWidth * d; cv.height = cv.clientHeight * d;
+}).observe($('wrap'));
+
+function draw() {
+  requestAnimationFrame(draw);
+  if (playing && endT && ctx.currentTime > endT) stop();
+  const g = cv.getContext('2d'), w = cv.width, h = cv.height, d = devicePixelRatio || 1;
+  g.clearRect(0, 0, w, h);
+  if (!T.length) return;
+
+  const L = 52 * d, R = 12 * d, Tp = 12 * d, B = 28 * d;
+  const lo = Math.floor(vmin / 20) * 20, hi = Math.ceil(vmax / 20) * 20;
+  const x = t => L + (t - T[0]) / (T.at(-1) - T[0]) * (w - L - R);
+  const y = p => h - B - (p - lo) / (hi - lo) * (h - Tp - B);
+
+  g.font = `${12 * d}px system-ui`; g.lineWidth = d;
+  g.fillStyle = '#8fa1b8'; g.strokeStyle = '#243040';
+  g.textAlign = 'right'; g.textBaseline = 'middle';
+  for (let p = lo; p <= hi; p += 20) {
+    g.beginPath(); g.moveTo(L, y(p)); g.lineTo(w - R, y(p)); g.stroke();
+    g.fillText(p + ' ppm', L - 6 * d, y(p));
+  }
+  g.textAlign = 'center'; g.textBaseline = 'top';
+  for (let yr = Math.ceil(T[0] / 10) * 10; yr <= T.at(-1); yr += 10) {
+    g.fillText(yr, x(yr), h - B + 6 * d);
+  }
+
+  const frac = playing ? Math.min(Math.max((ctx.currentTime - t0) / DURATION, 0), 1) : 0;
+  const cur = T[0] + frac * (T.at(-1) - T[0]), px = x(cur);
+  const line = () => {
+    g.beginPath();
+    T.forEach((t, i) => i ? g.lineTo(x(t), y(V[i])) : g.moveTo(x(t), y(V[i])));
+    g.stroke();
+  };
+  g.lineWidth = 1.5 * d;
+  g.strokeStyle = '#4b5d78'; line();                         // full record
+  g.save(); g.beginPath(); g.rect(0, 0, px, h); g.clip();
+  g.strokeStyle = '#60a5fa'; line(); g.restore();            // played part
+
+  if (playing) {
+    const v = valueAt(cur);
+    g.strokeStyle = '#f59e0b'; g.beginPath(); g.moveTo(px, Tp); g.lineTo(px, h - B); g.stroke();
+    g.fillStyle = '#f59e0b'; g.beginPath(); g.arc(px, y(v), 4 * d, 0, 7); g.fill();
+    g.textAlign = 'left'; g.textBaseline = 'top'; g.font = `${14 * d}px system-ui`;
+    g.fillText(`${cur.toFixed(1)}  ·  ${v.toFixed(1)} ppm`, L + 8 * d, Tp + 4 * d);
+  }
+}
+draw();
+load();
+</script>
+</body>
+</html>

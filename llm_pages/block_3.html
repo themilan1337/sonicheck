@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mauna Loa CO2 sonification</title>
+<style>
+  body{font:16px system-ui,sans-serif;margin:0;padding:1rem;max-width:960px;margin-inline:auto}
+  #graph{width:100%;height:40vh;min-height:200px;display:block;border:1px solid #888}
+  .row{display:flex;gap:1rem;align-items:center;flex-wrap:wrap;margin:.75rem 0}
+  button{font-size:1.1rem;padding:.5rem 1.5rem}
+  input[type=range]{flex:1;min-width:160px}
+</style>
+</head>
+<body>
+<h1>Mauna Loa CO<sub>2</sub> sonification</h1>
+<div class="row">
+  <button id="start" disabled>Start</button>
+  <label>Update interval: <output id="dtOut">20</output> ms
+    <input id="dt" type="range" min="1" max="50" step="1" value="20"></label>
+</div>
+<div id="status">Loading NOAA data…</div>
+<canvas id="graph"></canvas>
+
+<script type="application/json" id="sonification-mapping">
+{"schema":"sonification-mapping/1",
+ "dataset":{"url":"https://gml.noaa.gov/webdata/ccgg/trends/co2/co2_mm_mlo.csv","column":"average","unit":"ppm"},
+ "time":{"duration_s":60,"audio_start_s":0,"audio_end_s":60,"map":"index-linear"},
+ "render":{"sample_rate":48000,"start_selector":"#start"},
+ "channels":[
+  {"id":"fm-index","dimension":"brightness","audio_param":"GainNode.gain (FM depth gain feeding OscillatorNode.frequency of the 220 Hz carrier)","data_range":[310,440],"output_range":[110,1760],"unit":"Hz peak deviation (FM index 0.5 to 8 at 220 Hz modulator)","scale":"linear","polarity":"positive"},
+  {"id":"amplitude","dimension":"loudness","audio_param":"GainNode.gain","data_range":[310,440],"output_range":[0.03,0.4],"unit":"linear gain","scale":"linear","polarity":"positive"}
+ ]}
+</script>
+
+<script>
+const URL_CSV = "https://gml.noaa.gov/webdata/ccgg/trends/co2/co2_mm_mlo.csv";
+const DURATION = 60;                       // seconds of audio, whole record
+const PPM_LO = 310, PPM_HI = 440;          // must match data_range in the mapping block
+const CARRIER = 220, MOD = 220;            // Hz, fixed (harmonic 1:1)
+const IDX_LO = 0.5, IDX_HI = 8;            // FM index range -> depth = index * MOD
+const AMP_LO = 0.03, AMP_HI = 0.4;
+
+const $ = id => document.getElementById(id);
+const startBtn = $("start"), dtEl = $("dt"), status = $("status"), cv = $("graph");
+let data = [];                             // [{year, month, ppm}]
+let ctx = null, nodes = null, t0 = 0, raf = 0, endTimer = 0;
+
+// ---- data ----
+fetch(URL_CSV).then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.text(); })
+  .then(txt => {
+    const lines = txt.split(/\r?\n/).filter(l => l.trim() && !l.startsWith("#"));
+    const head = lines.shift().split(",").map(s => s.trim());
+    const ci = head.indexOf("average");
+    for (const l of lines) {
+      const c = l.split(",");
+      const v = parseFloat(c[ci]);
+      if (v > 0) data.push({ year: +c[0], month: +c[1], ppm: v }); // skip missing (-9.99 / -99.99)
+    }
+    if (data.length < 2) throw new Error("no usable rows");
+    status.textContent = `${data.length} monthly values, ${data[0].year}-${data[0].month} to ${data.at(-1).year}-${data.at(-1).month}`;
+    startBtn.disabled = false;
+    draw(0);
+  })
+  .catch(e => { status.textContent = "Could not load NOAA data: " + e.message; });
+
+// ppm at audio time t (s), linear in index across DURATION
+function ppmAt(t) {
+  const x = Math.min(Math.max(t / DURATION, 0), 1) * (data.length - 1);
+  const i = Math.min(Math.floor(x), data.length - 2), f = x - i;
+  return data[i].ppm * (1 - f) + data[i + 1].ppm * f;
+}
+const norm = p => Math.min(Math.max((p - PPM_LO) / (PPM_HI - PPM_LO), 0), 1);
+const depthAt = t => (IDX_LO + norm(ppmAt(t)) * (IDX_HI - IDX_LO)) * MOD;
+const ampAt = t => AMP_LO + norm(ppmAt(t)) * (AMP_HI - AMP_LO);
+
+// ---- scheduling: all on the audio clock, from elapsed time `from` onward ----
+function schedule(from, dtSec) {
+  const { depth, amp } = nodes;
+  const now = ctx.currentTime;
+  depth.gain.cancelScheduledValues(now);
+  amp.gain.cancelScheduledValues(now);
+  const first = t0 + from;
+  depth.gain.setValueAtTime(depthAt(from), Math.max(first, now));
+  amp.gain.setValueAtTime(ampAt(from), Math.max(first, now));
+  let t = from + dtSec;
+  for (; t < DURATION; t += dtSec) {
+    depth.gain.exponentialRampToValueAtTime(depthAt(t), t0 + t);
+    amp.gain.exponentialRampToValueAtTime(ampAt(t), t0 + t);
+  }
+  depth.gain.exponentialRampToValueAtTime(depthAt(DURATION), t0 + DURATION);
+  amp.gain.exponentialRampToValueAtTime(ampAt(DURATION), t0 + DURATION);
+}
+
+// ---- start / stop ----
+async function start() {
+  ctx = new AudioContext({ sampleRate: 48000 });
+  await ctx.resume();
+  const carrier = ctx.createOscillator(), mod = ctx.createOscillator();
+  const depth = ctx.createGain(), amp = ctx.createGain();
+  carrier.frequency.value = CARRIER; mod.frequency.value = MOD;
+  mod.connect(depth); depth.connect(carrier.frequency);   // FM
+  carrier.connect(amp); amp.connect(ctx.destination);
+  nodes = { carrier, mod, depth, amp };
+  t0 = ctx.currentTime;
+  schedule(0, dtEl.value / 1000);
+  carrier.start(t0); mod.start(t0);
+  carrier.stop(t0 + DURATION); mod.stop(t0 + DURATION);
+  endTimer = setTimeout(stop, DURATION * 1000 + 300);     // UI reset only, not audio
+  startBtn.textContent = "Stop";
+  const loop = () => { draw(Math.min((ctx.currentTime - t0) / DURATION, 1)); raf = requestAnimationFrame(loop); };
+  loop();
+}
+function stop() {
+  clearTimeout(endTimer); cancelAnimationFrame(raf);
+  if (ctx) { ctx.close(); ctx = null; nodes = null; }
+  startBtn.textContent = "Start";
+  draw(0);
+}
+startBtn.onclick = () => ctx ? stop() : start();
+
+// slider: live reschedule of the remaining events with the new interval
+dtEl.oninput = () => {
+  $("dtOut").textContent = dtEl.value;
+  if (ctx) schedule(Math.max(ctx.currentTime - t0, 0), dtEl.value / 1000);
+};
+
+// ---- graph ----
+function draw(frac) {
+  const dpr = devicePixelRatio || 1;
+  const w = cv.clientWidth, h = cv.clientHeight;
+  if (cv.width !== w * dpr || cv.height !== h * dpr) { cv.width = w * dpr; cv.height = h * dpr; }
+  const g = cv.getContext("2d");
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.clearRect(0, 0, w, h);
+  if (!data.length) return;
+  const m = 36, X = i => m + (w - m - 8) * i / (data.length - 1);
+  const Y = p => h - 20 - (h - 30) * (p - PPM_LO) / (PPM_HI - PPM_LO);
+  g.fillStyle = "#666"; g.font = "12px system-ui"; g.strokeStyle = "#ddd";
+  for (let p = 320; p <= 440; p += 40) { g.beginPath(); g.moveTo(m, Y(p)); g.lineTo(w - 8, Y(p)); g.stroke(); g.fillText(p, 4, Y(p) + 4); }
+  g.fillText(data[0].year, m, h - 4); g.fillText(data.at(-1).year, w - 36, h - 4);
+  g.strokeStyle = "#c0392b"; g.lineWidth = 1.5; g.beginPath();
+  data.forEach((d, i) => i ? g.lineTo(X(i), Y(d.ppm)) : g.moveTo(X(i), Y(d.ppm)));
+  g.stroke();
+  const px = m + (w - m - 8) * frac;
+  g.strokeStyle = "#2980b9"; g.lineWidth = 2; g.beginPath(); g.moveTo(px, 5); g.lineTo(px, h - 20); g.stroke();
+  g.fillStyle = "#2980b9"; g.fillText(ppmAt(frac * DURATION).toFixed(1) + " ppm", Math.min(px + 4, w - 70), 14);
+}
+addEventListener("resize", () => draw(ctx ? (ctx.currentTime - t0) / DURATION : 0));
+</script>
+</body>
+</html>

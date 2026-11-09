@@ -1,0 +1,11 @@
+Provide as an artifact a standalone all-in-one HTML plus JavaScript page that uses the web audio API running at 48 kHz to sonify the entire time series of the global CO2 data record collected from the Mauna Loa Observatory. Download the data direct from the NOAA site. Use a simple continuous FM tone updating its frequency modulation index and amplitude with the downloaded time series for smoothness. These updates should call exponentialRampToValueAtTime(). Include a start-stop button that starts playback from the beginning through the end of the data or stops the sound and resets playback to the start of the data. Provide a slider that adjusts update rate between 50 milliseconds and 1 millisecond and applies the changes in real time while playing. Provide a responsive visual graph of the data
+
+[Everything above is Chris Chafe's workshop prompt, quoted from https://chrischafe.net/llm-assisted-sonification-webapps/ (his page, CC BY-NC 3.0). Everything below is our addition, for the checker.]
+
+Also include, in the page, one <script type="application/json" id="sonification-mapping"> block that declares exactly what the page does, in this form, with one entry in "channels" for every sound dimension the data controls (dimension is one of pitch, loudness, brightness, tempo; scale is linear or log; polarity is positive or negative; audio_param names the Web Audio node and parameter, for example OscillatorNode.frequency or GainNode.gain):
+{"schema": "sonification-mapping/1",
+ "dataset": {"url": "<the NOAA URL the page fetches>", "column": "<column used>", "unit": "ppm"},
+ "time": {"duration_s": <seconds of audio>, "audio_start_s": <when the first data value sounds>, "audio_end_s": <when the last one sounds>, "map": "index-linear"},
+ "render": {"sample_rate": 48000, "start_selector": "<CSS selector of the start button>"},
+ "channels": [{"id": "...", "dimension": "...", "audio_param": "...", "data_range": [<ppm low>, <ppm high>], "output_range": [<low>, <high>], "unit": "...", "scale": "linear", "polarity": "positive"}]}
+Schedule all parameter changes up front on the audio clock (setValueAtTime, linearRampToValueAtTime, exponentialRampToValueAtTime) instead of from setInterval, so the page can be rendered offline.

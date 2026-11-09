@@ -1,0 +1,261 @@
+{
+  "page": "block_3",
+  "passed": true,
+  "channels": [
+    {
+      "channel_id": "fm-index",
+      "dimension": "brightness",
+      "unit": "Hz peak deviation (FM index 0.5 to 8 at 220 Hz modulator)",
+      "scale": "linear",
+      "polarity": "positive",
+      "calibration": "affine",
+      "passed": true,
+      "primary_reason": null,
+      "failures": [],
+      "reason_text": "Follows the declared mapping within the thresholds.",
+      "checks": [
+        {
+          "name": "coverage",
+          "value": 1.0,
+          "threshold": ">= 0.8",
+          "passed": true,
+          "note": ""
+        },
+        {
+          "name": "outlier_frames_dropped",
+          "value": 0.0,
+          "threshold": "<= 2% of frames",
+          "passed": true,
+          "note": "isolated clicks removed before scoring; more than that is kept and scored as measured"
+        },
+        {
+          "name": "relative_variation",
+          "value": 1.5287152402751931,
+          "threshold": ">= 0.100",
+          "passed": true,
+          "note": "spread (p95-p5) relative to the median level"
+        },
+        {
+          "name": "spearman_signed",
+          "value": 0.999773107038929,
+          "threshold": ">= 0.95",
+          "passed": true,
+          "note": "rank correlation of measurement with data, sign = declared polarity"
+        },
+        {
+          "name": "pearson_signed",
+          "value": 0.9973593728391036,
+          "threshold": ">= 0.95",
+          "passed": true,
+          "note": "linear correlation of measurement with expected value, in the declared domain"
+        },
+        {
+          "name": "nrmse",
+          "value": 0.01873360643072333,
+          "threshold": "<= 0.08",
+          "passed": true,
+          "note": "calibration: affine"
+        },
+        {
+          "name": "lag_s",
+          "value": -0.0013240830503017734,
+          "threshold": "|lag| <= 0.15",
+          "passed": true,
+          "note": "best constant delay (positive = sound late); from the seasonal detail only; delays beyond +-0.42 s (half a seasonal cycle) cannot be detected for this dimension, because its response to the data is not known in absolute terms"
+        },
+        {
+          "name": "lag_range_s",
+          "value": 0.0014503351854545958,
+          "threshold": "<= 0.3",
+          "passed": true,
+          "note": "spread of the best delay over 5 segments of the record"
+        },
+        {
+          "name": "stuck_stretch_s",
+          "value": 0.0,
+          "threshold": "< 6.0",
+          "passed": true,
+          "note": "longest stretch where the measurement is flat while the data moves"
+        },
+        {
+          "name": "trend_agreement",
+          "value": 1.0,
+          "threshold": ">= 0.95",
+          "passed": true,
+          "note": "share of 12-month steps of the trend that go the expected way"
+        },
+        {
+          "name": "detail_corr",
+          "value": 0.924818923277494,
+          "threshold": ">= 0.8",
+          "passed": true,
+          "note": "correlation of month-to-month detail with the data's detail"
+        }
+      ],
+      "calibration_params": {
+        "offset": 111.09633319117069,
+        "gain": 0.5954522179439948,
+        "nrmse_span": 982.4961596075915
+      },
+      "lag_s": -0.0013240830503017734,
+      "segment_lags_s": [
+        0.0009447284951151421,
+        0.0013100875794432596,
+        -0.00014024760601133627,
+        9.502929974518255e-05,
+        -0.005889691943817108
+      ],
+      "drift_windows": [],
+      "coverage": 1.0,
+      "n_points": 2584,
+      "diagnosis": []
+    },
+    {
+      "channel_id": "amplitude",
+      "dimension": "loudness",
+      "unit": "linear gain",
+      "scale": "linear",
+      "polarity": "positive",
+      "calibration": "scale",
+      "passed": true,
+      "primary_reason": null,
+      "failures": [],
+      "reason_text": "Follows the declared mapping within the thresholds.",
+      "checks": [
+        {
+          "name": "coverage",
+          "value": 1.0,
+          "threshold": ">= 0.8",
+          "passed": true,
+          "note": ""
+        },
+        {
+          "name": "outlier_frames_dropped",
+          "value": 0.0,
+          "threshold": "<= 2% of frames",
+          "passed": true,
+          "note": "isolated clicks removed before scoring; more than that is kept and scored as measured"
+        },
+        {
+          "name": "relative_variation",
+          "value": 1.772029101807746,
+          "threshold": ">= 0.100",
+          "passed": true,
+          "note": "spread (p95-p5) relative to the median level"
+        },
+        {
+          "name": "spearman_signed",
+          "value": 0.9999636505270153,
+          "threshold": ">= 0.95",
+          "passed": true,
+          "note": "rank correlation of measurement with data, sign = declared polarity"
+        },
+        {
+          "name": "pearson_signed",
+          "value": 0.9998055344953038,
+          "threshold": ">= 0.95",
+          "passed": true,
+          "note": "linear correlation of measurement with expected value, in the declared domain"
+        },
+        {
+          "name": "nrmse",
+          "value": 0.005124455723631012,
+          "threshold": "<= 0.05",
+          "passed": true,
+          "note": "calibration: scale"
+        },
+        {
+          "name": "lag_s",
+          "value": 0.0014539854014779885,
+          "threshold": "|lag| <= 0.15",
+          "passed": true,
+          "note": "best constant delay (positive = sound late); from the seasonal detail only; delays beyond +-0.42 s (half a seasonal cycle) cannot be detected for this dimension, because its response to the data is not known in absolute terms"
+        },
+        {
+          "name": "lag_range_s",
+          "value": 0.0006680312676146621,
+          "threshold": "<= 0.3",
+          "passed": true,
+          "note": "spread of the best delay over 5 segments of the record"
+        },
+        {
+          "name": "stuck_stretch_s",
+          "value": 0.0,
+          "threshold": "< 6.0",
+          "passed": true,
+          "note": "longest stretch where the measurement is flat while the data moves"
+        },
+        {
+          "name": "trend_agreement",
+          "value": 1.0,
+          "threshold": ">= 0.95",
+          "passed": true,
+          "note": "share of 12-month steps of the trend that go the expected way"
+        },
+        {
+          "name": "detail_corr",
+          "value": 0.9937591111347257,
+          "threshold": ">= 0.8",
+          "passed": true,
+          "note": "correlation of month-to-month detail with the data's detail"
+        }
+      ],
+      "calibration_params": {
+        "gain": 0.7048979688350188,
+        "nrmse_span": 0.26081224846895695
+      },
+      "lag_s": 0.0014539854014779885,
+      "segment_lags_s": [
+        0.000135451130013543,
+        0.00020763343349984722,
+        3.383116583967459e-05,
+        -0.0004603978341148149,
+        0.006343472914637244
+      ],
+      "drift_windows": [],
+      "coverage": 1.0,
+      "n_points": 2584,
+      "diagnosis": []
+    }
+  ],
+  "code_warnings": [],
+  "code_notes": [
+    "fm-index: the GainNode.gain values the page scheduled follow the declared mapping (n=3001 events, nrmse 0.000, rank corr +1.000); this checks the code, not the sound",
+    "amplitude: the GainNode.gain values the page scheduled follow the declared mapping (n=3001 events, nrmse 0.000, rank corr +1.000); this checks the code, not the sound"
+  ],
+  "audio_sha256": "0cdc4b4ff0f6f689c1d90989c4d56554ea182f909edaa424bef7a74596d350dd",
+  "audio_peak": 0.3778080642223358,
+  "sample_rate": 48000,
+  "duration_s": 60.0,
+  "thresholds": {
+    "spearman_min": 0.95,
+    "pearson_min": 0.95,
+    "nrmse_max": 0.05,
+    "nrmse_affine_max": 0.08,
+    "coverage_min": 0.8,
+    "response_min": 0.25,
+    "relative_variation_min": 0.1,
+    "monotone_min": 0.95,
+    "detail_corr_min": 0.8,
+    "lag_tol_s": 0.15,
+    "lag_tol_tempo_s": 0.5,
+    "lag_drift_tol_s": 0.5,
+    "detail_lag_search_s": 0.42,
+    "detail_lag_drift_tol_s": 0.3,
+    "detail_lag_gain": 0.1,
+    "lag_search_s": 8.0,
+    "lag_segments": 5,
+    "window_s": 5.0,
+    "window_hop_s": 2.5,
+    "drift_nrmse": 0.1,
+    "stuck_ratio": 0.1,
+    "stuck_min_s": 6.0,
+    "min_window_points": 4,
+    "time_gain": 1.5,
+    "outlier_window_frames": 9,
+    "outlier_range_frac": 0.5,
+    "outlier_dilate_frames": 1,
+    "outlier_max_share": 0.02
+  },
+  "notes": []
+}
