@@ -5,7 +5,7 @@ downloaded on 2026-10-16 (38 776 bytes, 823 monthly rows, March 1958 to Septembe
 "File Creation: Fri Oct 9 13:08:07 2026"). The checksum is in `../../results/data_sha256.txt`.
 The file is unchanged and keeps its header.
 
-Terms and citation, read on the primary pages:
+Terms and citation, read on the primary pages (details in `../../SOURCES.md`):
 
 - The file header says the data "are made freely available to the public and the scientific community"
   and asks users to include citation text.

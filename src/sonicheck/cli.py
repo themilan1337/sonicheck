@@ -10,7 +10,7 @@ from pathlib import Path
 import numpy as np
 import soundfile as sf
 
-from .checker import _extract_for, check_rendering
+from .checker import check_rendering
 from .data import load_noaa_csv
 from .extract import to_analysis_rate
 from .plots import plot_channel
@@ -24,7 +24,10 @@ def check_one(
     html = page.read_text(encoding="utf-8")
     rendering = render_page(page, mapping_path)
     data = load_noaa_csv(column=rendering.mapping.dataset_column)
-    report = check_rendering(rendering, data, DEFAULT, page_name=page.stem, html=html)
+    series_by_channel: dict = {}
+    report = check_rendering(
+        rendering, data, DEFAULT, page_name=page.stem, html=html, series_out=series_by_channel
+    )
     (out / "reports").mkdir(parents=True, exist_ok=True)
     (out / "figures").mkdir(parents=True, exist_ok=True)
     (out / "reports" / f"{page.stem}.json").write_text(
@@ -32,11 +35,10 @@ def check_one(
     )
     y = to_analysis_rate(rendering.audio, rendering.sample_rate)
     for ch, rep in zip(rendering.mapping.channels, report.channels, strict=True):
-        series = _extract_for(ch, y)
         plot_channel(
             out / "figures" / f"{page.stem}__{ch.dimension}.png",
             y,
-            series,
+            series_by_channel[ch.id],
             ch,
             rendering.mapping,
             data.values,

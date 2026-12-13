@@ -2,7 +2,7 @@
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | co2_fm_BROKEN_index_constant | brightness | FAIL | NO_VARIATION | 0.997 | 0.993 | 0.032 | n/a | n/a | 1.000 | 0.243 | 0 |
 | co2_fm_BROKEN_index_constant | loudness | PASS | - | 1.000 | 1.000 | 0.008 | -0.000 | 0.000 | 1.000 | 0.996 | 0 |
-| co2_fm_ok | brightness | PASS | - | 1.000 | 0.994 | 0.029 | 0.000 | 0.001 | 1.000 | 0.917 | 0 |
+| co2_fm_ok | brightness | PASS | - | 1.000 | 0.994 | 0.029 | 0.000 | 0.001 | 1.000 | 0.916 | 0 |
 | co2_fm_ok | loudness | PASS | - | 1.000 | 0.999 | 0.011 | -0.000 | 0.001 | 1.000 | 0.985 | 0 |
 | co2_pitch_BROKEN_clipped | pitch | FAIL | SATURATION | 0.994 | 0.969 | 0.201 | n/a | n/a | 0.806 | 0.863 | 17 |
 | co2_pitch_BROKEN_reversed | pitch | FAIL | REVERSED | -1.000 | -1.000 | 0.564 | n/a | n/a | 0.000 | -0.995 | 20 |

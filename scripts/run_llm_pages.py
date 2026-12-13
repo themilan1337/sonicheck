@@ -6,7 +6,7 @@ For every page it runs the checker and writes results/llm_pages/summary.csv, sum
 report and one figure per channel. Four kinds of rows, named in the `source` column:
 
   own block       the mapping block the page carries (pages made from the prompt that asks for one)
-  our sidecar     a mapping the repo authors wrote from the page's code (pages made from Chafe's original prompt;
+  our sidecar     a mapping WE wrote from the page's code (pages made from Chafe's original prompt;
                   llm_pages/<stem>.mapping.json, `declared_by` says so). Not the page's own claim.
   node-named copy the page's own block plus `node` (which GainNode is which, read by us from the code),
                   used only for the scheduled-values check, which needs the node to tell two GainNodes apart
@@ -27,6 +27,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from revised import revise  # noqa: E402
 
 from sonicheck.cli import check_one  # noqa: E402
 from sonicheck.mapping import extract_block  # noqa: E402
@@ -35,6 +38,16 @@ PAGES = ROOT / "llm_pages"
 OUT = ROOT / "results" / "llm_pages"
 # Read from each page's code: the FM depth gain is created first (GainNode#1), the amplitude gain second.
 NODES = {"brightness": "GainNode#1", "loudness": "GainNode#2"}
+# Carrier and modulator frequency of each page, read from its code by us: block_1 `CARRIER = 220,
+# MOD_FREQ = 220`, block_2 `CARRIER_HZ = 220, MOD_HZ = 110`, block_3 `CARRIER = 220, MOD = 220`,
+# original_1 `CARRIER = 220, MODF = 220`, original_2 `CARRIER = 220` with `RATIO = 1`.
+FM = {
+    "block_1": (220, 220),
+    "block_2": (220, 110),
+    "block_3": (220, 220),
+    "original_1": (220, 220),
+    "original_2": (220, 220),
+}
 FIELDS = [
     "page",
     "source",
@@ -94,6 +107,9 @@ def main() -> int:
         if not has_block:
             if side.exists():
                 check("own", page, "our sidecar", side, rows)
+                f = tmp / f"{page.stem}.revised.json"
+                f.write_text(json.dumps(revise(json.loads(side.read_text()), *FM[page.stem])))
+                check("revised", page, "revised (fm_depth fit, peak loudness)", f, rows)
             else:
                 rows.append(
                     {
@@ -111,6 +127,9 @@ def main() -> int:
         f = tmp / f"{page.stem}.nodes.json"
         f.write_text(json.dumps(named))
         check("node-named", page, "node-named copy", f, rows)
+        f = tmp / f"{page.stem}.revised.json"
+        f.write_text(json.dumps(revise(named, *FM[page.stem])))
+        check("revised", page, "revised (fm_depth fit, peak loudness)", f, rows)
         flipped = json.loads(json.dumps(block))
         for ch in flipped["channels"]:
             if ch["dimension"] == "loudness":

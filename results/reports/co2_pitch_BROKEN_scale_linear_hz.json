@@ -74,7 +74,7 @@
         },
         {
           "name": "alt_scale_nrmse",
-          "value": 0.0015714353873028022,
+          "value": 0.0015714353873028035,
           "threshold": "<= 0.05 and < 0.5 * nrmse to blame the scale",
           "passed": true,
           "note": "same measurement scored against a linear mapping"
@@ -88,7 +88,7 @@
         },
         {
           "name": "detail_corr",
-          "value": 0.9368294736763445,
+          "value": 0.9368294736763436,
           "threshold": ">= 0.8",
           "passed": true,
           "note": "correlation of month-to-month detail with the data's detail"
@@ -151,7 +151,7 @@
           "audio_end_s": 23.5,
           "data_start": 248.01724137931035,
           "data_end": 318.87931034482756,
-          "nrmse": 0.15227363232364483,
+          "nrmse": 0.1522736323236448,
           "stuck": false,
           "expected_mean": 8.271441859730167,
           "measured_mean": 8.575726997475277
@@ -181,7 +181,7 @@
           "audio_end_s": 31.0,
           "data_start": 354.31034482758616,
           "data_end": 425.1724137931035,
-          "nrmse": 0.16812742830168387,
+          "nrmse": 0.16812742830168384,
           "stuck": false,
           "expected_mean": 8.492692247198564,
           "measured_mean": 8.828929157969105
@@ -191,7 +191,7 @@
           "audio_end_s": 33.5,
           "data_start": 389.7413793103448,
           "data_end": 460.60344827586204,
-          "nrmse": 0.16881552076628226,
+          "nrmse": 0.16881552076628223,
           "stuck": false,
           "expected_mean": 8.552887608739843,
           "measured_mean": 8.890507000346364
@@ -231,7 +231,7 @@
           "audio_end_s": 43.5,
           "data_start": 531.4655172413793,
           "data_end": 602.3275862068965,
-          "nrmse": 0.15157063329208487,
+          "nrmse": 0.15157063329208492,
           "stuck": false,
           "expected_mean": 8.898056164339403,
           "measured_mean": 9.20089459724559
@@ -261,7 +261,7 @@
           "audio_end_s": 51.0,
           "data_start": 637.7586206896551,
           "data_end": 708.6206896551723,
-          "nrmse": 0.11431652051141246,
+          "nrmse": 0.11431652051141244,
           "stuck": false,
           "expected_mean": 9.198103048800506,
           "measured_mean": 9.425468240656443
@@ -276,8 +276,8 @@
   "code_notes": [
     "co2-pitch: the OscillatorNode.frequency values the page scheduled do NOT follow the declared mapping (n=823 events, nrmse 0.128, rank corr +1.000); this checks the code, not the sound"
   ],
-  "audio_sha256": "f9768083fb251a983b8b9d07e5e9990ad4cf24159961edf83cb0b93334170fbd",
-  "audio_peak": 0.2985536754131317,
+  "audio_sha256": "d42130516e54cfb78be3a9660c933e13332c3b76c1731538322717b0646d47e9",
+  "audio_peak": 0.29855361580848694,
   "sample_rate": 48000,
   "duration_s": 60.0,
   "thresholds": {

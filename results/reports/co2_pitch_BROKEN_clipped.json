@@ -39,7 +39,7 @@
         },
         {
           "name": "pearson_signed",
-          "value": 0.9687740937551726,
+          "value": 0.9687740937551721,
           "threshold": ">= 0.95",
           "passed": true,
           "note": "linear correlation of measurement with expected value, in the declared domain"
@@ -88,7 +88,7 @@
         },
         {
           "name": "detail_corr",
-          "value": 0.8633223574239737,
+          "value": 0.8633223574239715,
           "threshold": ">= 0.8",
           "passed": true,
           "note": "correlation of month-to-month detail with the data's detail"
@@ -121,7 +121,7 @@
           "audio_end_s": 21.0,
           "data_start": 212.58620689655174,
           "data_end": 283.448275862069,
-          "nrmse": 0.1186490364530785,
+          "nrmse": 0.11864903645307849,
           "stuck": false,
           "expected_mean": 8.197724177675575,
           "measured_mean": 8.433181418951015
@@ -141,7 +141,7 @@
           "audio_end_s": 26.0,
           "data_start": 283.448275862069,
           "data_end": 354.31034482758616,
-          "nrmse": 0.1595113204129432,
+          "nrmse": 0.15951132041294316,
           "stuck": false,
           "expected_mean": 8.344045243078364,
           "measured_mean": 8.661708550733962
@@ -161,7 +161,7 @@
           "audio_end_s": 31.0,
           "data_start": 354.31034482758616,
           "data_end": 425.1724137931035,
-          "nrmse": 0.20094803109436485,
+          "nrmse": 0.20094803109436482,
           "stuck": false,
           "expected_mean": 8.492692247198564,
           "measured_mean": 8.893705392537004
@@ -286,8 +286,8 @@
   "code_notes": [
     "co2-pitch: the OscillatorNode.frequency values the page scheduled do NOT follow the declared mapping (n=823 events, nrmse 0.200, rank corr +0.993); this checks the code, not the sound"
   ],
-  "audio_sha256": "4895736be553866ae85a0443f02f12a6127da747e3ee721885764b9f821a53e8",
-  "audio_peak": 0.29857292771339417,
+  "audio_sha256": "3d109bbc0f6db9b43cd6e3100b5abe398390930834f4a9cd8a6c21848aa2926a",
+  "audio_peak": 0.29857295751571655,
   "sample_rate": 48000,
   "duration_s": 60.0,
   "thresholds": {

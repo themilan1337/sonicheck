@@ -39,7 +39,7 @@
         },
         {
           "name": "pearson_signed",
-          "value": 0.9957433664656854,
+          "value": 0.995743366465685,
           "threshold": ">= 0.95",
           "passed": true,
           "note": "linear correlation of measurement with expected value, in the declared domain"
@@ -53,14 +53,14 @@
         },
         {
           "name": "lag_s",
-          "value": 2.0078004535145624,
+          "value": 2.0078004535145615,
           "threshold": "|lag| <= 0.15",
           "passed": false,
           "note": "best constant delay (positive = sound late); from the values; the declared mapping fixes the absolute alignment"
         },
         {
           "name": "lag_range_s",
-          "value": 1.8111564625850036,
+          "value": 1.8111564625850018,
           "threshold": "<= 0.5",
           "passed": false,
           "note": "spread of the best delay over 5 segments of the record"
@@ -81,7 +81,7 @@
         },
         {
           "name": "detail_corr",
-          "value": -0.01588363225188218,
+          "value": -0.015883632251881878,
           "threshold": ">= 0.8",
           "passed": false,
           "note": "correlation of month-to-month detail with the data's detail"
@@ -90,13 +90,13 @@
       "calibration_params": {
         "nrmse_span": 2.0
       },
-      "lag_s": 2.0078004535145624,
+      "lag_s": 2.0078004535145615,
       "segment_lags_s": [
-        0.3359637188207145,
-        0.93968253968238,
-        1.543401360544049,
+        0.33596371882071363,
+        0.9396825396823809,
+        1.5434013605440482,
         2.170340136054241,
-        2.7508390022673836
+        2.7508390022673828
       ],
       "drift_windows": [],
       "coverage": 1.0,
@@ -108,7 +108,7 @@
   "code_notes": [
     "co2-pitch: the OscillatorNode.frequency values the page scheduled do NOT follow the declared mapping (n=779 events, nrmse 0.044, rank corr +0.994); this checks the code, not the sound"
   ],
-  "audio_sha256": "43a052c7e5ec3c2154df3bd28ee39b37928382b6ebe4efe2549570136d2a404a",
+  "audio_sha256": "1212e6a78d0c092b0c40f4b766b492d03980e18e37e9a40040be6499b4e65a13",
   "audio_peak": 0.29859545826911926,
   "sample_rate": 48000,
   "duration_s": 60.0,

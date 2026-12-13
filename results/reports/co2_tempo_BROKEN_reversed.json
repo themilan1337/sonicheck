@@ -39,7 +39,7 @@
         },
         {
           "name": "pearson_signed",
-          "value": -0.9967624533159712,
+          "value": -0.9967624533159715,
           "threshold": ">= 0.95",
           "passed": false,
           "note": "linear correlation of measurement with expected value, in the declared domain"
@@ -102,8 +102,8 @@
         -8.0,
         -8.0,
         -8.0,
-        7.998548752834182,
-        7.998548752834182
+        7.998548752834183,
+        7.998548752834183
       ],
       "drift_windows": [
         {
@@ -314,8 +314,8 @@
   ],
   "code_warnings": [],
   "code_notes": [],
-  "audio_sha256": "5ae945ca216d62c2d8890be66dfaa35bd382273a88eb84db7ced8d809dee34cc",
-  "audio_peak": 0.49998703598976135,
+  "audio_sha256": "0faaf5284362cedbc169fced47d8adaee18b3ed4b012836466faafad36b56e7e",
+  "audio_peak": 0.49998706579208374,
   "sample_rate": 48000,
   "duration_s": 60.0,
   "thresholds": {

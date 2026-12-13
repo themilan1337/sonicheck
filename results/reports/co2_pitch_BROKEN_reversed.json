@@ -102,8 +102,8 @@
         -8.0,
         -8.0,
         -8.0,
-        7.998548752834182,
-        7.998548752834182
+        7.998548752834183,
+        7.998548752834183
       ],
       "drift_windows": [
         {
@@ -191,7 +191,7 @@
           "audio_end_s": 26.0,
           "data_start": 283.448275862069,
           "data_end": 354.31034482758616,
-          "nrmse": 0.44112884642395334,
+          "nrmse": 0.4411288464239534,
           "stuck": false,
           "expected_mean": 8.344045243078364,
           "measured_mean": 9.219848085617684
@@ -281,7 +281,7 @@
           "audio_end_s": 53.5,
           "data_start": 673.1896551724138,
           "data_end": 744.051724137931,
-          "nrmse": 0.5388632342331496,
+          "nrmse": 0.5388632342331497,
           "stuck": false,
           "expected_mean": 9.315314750002187,
           "measured_mean": 8.248797985129597
@@ -316,8 +316,8 @@
   "code_notes": [
     "co2-pitch: the OscillatorNode.frequency values the page scheduled do NOT follow the declared mapping (n=823 events, nrmse 0.564, rank corr -1.000); this checks the code, not the sound"
   ],
-  "audio_sha256": "e40d7f5562a12101dd0b4f6ff3c1c8219c70bc9d7acf1026ace79c32fbca8ed3",
-  "audio_peak": 0.29858914017677307,
+  "audio_sha256": "a0df5e3b7b98b45b84ee490f1b3221c04ec402e487db3876a94fd976a431edf0",
+  "audio_peak": 0.29858916997909546,
   "sample_rate": 48000,
   "duration_s": 60.0,
   "thresholds": {

@@ -1,0 +1,5 @@
+total=249
+before=126
+new=123
+command=uv run pytest -q   (249 passed, 7 deselected; macOS arm64, 11 Dec 2026)
+collect=uv run pytest --collect-only -q  -> 249/256 tests collected (7 deselected)

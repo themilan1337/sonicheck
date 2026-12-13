@@ -2,7 +2,8 @@
 
 The pages imitate what a workshop LLM produces for a prompt like Chafe's published one
 (standalone HTML + JavaScript, Web Audio, data downloaded from NOAA, start button, responsive
-graph). No workshop LLM produced them.
+graph). They are test pages written for this repository in that style. No LLM API was called and
+no workshop LLM produced them.
 
 Each page has a machine-readable mapping block. The broken variants keep the block of the
 correct page (the claim) and change the code (what the page does), one bug each.
@@ -25,9 +26,9 @@ START, END = 1.0, 59.0
 DATA_RANGE = [310, 435]
 
 NOTICE = (
-    "Test page for the sonification checker, made to resemble a page an LLM produces in a "
-    "sonification workshop. It is not output of a workshop LLM. "
-    "Data: NOAA GML Mauna Loa monthly mean CO2."
+    "Test page for the sonification checker, written for this repository in the style of a page "
+    "an LLM produces in a sonification workshop. It is not output of a "
+    "workshop LLM and no LLM API was called. Data: NOAA GML Mauna Loa monthly mean CO2."
 )
 
 

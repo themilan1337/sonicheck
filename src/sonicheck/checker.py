@@ -14,7 +14,15 @@ from pathlib import Path
 import numpy as np
 
 from .data import DataSeries, load_noaa_csv
-from .extract import ANALYSIS_SR, Series, extract_pitch, to_analysis_rate
+from .extract import (
+    ANALYSIS_SR,
+    Series,
+    extract_fm_carrier,
+    extract_fm_depth,
+    extract_loudness_peak,
+    extract_pitch,
+    to_analysis_rate,
+)
 from .extract import extract as extract_dimension
 from .mapping import Channel, Mapping, declared_param_name, static_automated_params
 from .render import Rendering, render_page
@@ -73,7 +81,7 @@ def _smooth(series: Series, seconds: float) -> Series:
         seg = seg[np.isfinite(seg)]
         if seg.size >= max(1, w // 2) and np.isfinite(x[i]):
             out[i] = np.median(seg)
-    return Series(series.t, out, series.name, series.unit)
+    return Series(series.t, out, series.name, series.unit, series.resolution_s)
 
 
 def _extract_for(ch: Channel, y: np.ndarray) -> Series:
@@ -86,6 +94,12 @@ def _extract_raw(ch: Channel, y: np.ndarray) -> Series:
         fmin = float(np.clip(min(lo, hi) / 2, 40, 2000))
         fmax = float(np.clip(max(lo, hi) * 2, 200, 0.45 * ANALYSIS_SR))
         return extract_pitch(y, fmin=fmin, fmax=fmax)
+    if ch.dimension == "fm_depth":
+        return extract_fm_depth(y, ch.carrier_hz or None, ch.modulator_hz or None)
+    if ch.dimension == "fm_carrier":
+        return extract_fm_carrier(y, ch.modulator_hz or None)
+    if ch.dimension == "loudness" and ch.measure == "peak":
+        return extract_loudness_peak(y)
     return extract_dimension(ch.dimension, y)
 
 
@@ -245,7 +259,10 @@ def check_rendering(
     th: Thresholds = DEFAULT,
     page_name: str = "",
     html: str | None = None,
+    series_out: dict[str, Series] | None = None,
 ) -> PageReport:
+    """`series_out`, when given, receives each channel's measured series by channel id (the figures
+    need them, and an FM-depth fit takes a while to compute twice)."""
     mapping = rendering.mapping
     y = to_analysis_rate(rendering.audio, rendering.sample_rate)
     reports = []
@@ -254,6 +271,8 @@ def check_rendering(
     follows = {n.channel_id: n.follows for n in notes}
     for ch in mapping.channels:
         series = _extract_for(ch, y)
+        if series_out is not None:
+            series_out[ch.id] = series
         cache.setdefault(ch.dimension, series)
         rep = score_channel(ch, mapping, data.values, series, th)
         if not rep.passed and rep.primary_reason in (

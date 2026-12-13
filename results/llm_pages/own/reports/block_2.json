@@ -51,7 +51,7 @@
         },
         {
           "name": "nrmse",
-          "value": 0.0426124403892861,
+          "value": 0.04261244038928608,
           "threshold": "<= 0.08",
           "passed": true,
           "note": "calibration: affine"
@@ -93,9 +93,9 @@
         }
       ],
       "calibration_params": {
-        "offset": 143.60355968251187,
-        "gain": 0.4995939087244309,
-        "nrmse_span": 412.16497469765545
+        "offset": 143.60355968251184,
+        "gain": 0.49959390872443105,
+        "nrmse_span": 412.1649746976556
       },
       "lag_s": null,
       "segment_lags_s": [

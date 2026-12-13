@@ -37,7 +37,7 @@
         },
         {
           "name": "pearson_signed",
-          "value": 0.9984059264644297,
+          "value": 0.9984059264644299,
           "threshold": ">= 0.95",
           "passed": true,
           "note": "linear correlation of measurement with expected value, in the declared domain"
@@ -51,7 +51,7 @@
         },
         {
           "name": "lag_s",
-          "value": 0.010884353741353436,
+          "value": 0.010884353741354325,
           "threshold": "|lag| <= 0.5",
           "passed": true,
           "note": "best constant delay (positive = sound late); from the values; the declared mapping fixes the absolute alignment"
@@ -88,13 +88,13 @@
       "calibration_params": {
         "nrmse_span": 8.0
       },
-      "lag_s": 0.010884353741353436,
+      "lag_s": 0.010884353741354325,
       "segment_lags_s": [
-        0.010884353741353436,
-        0.010884353741353436,
+        0.010884353741354325,
+        0.010884353741354325,
         -0.01233560090717134,
-        0.010884353741353436,
-        0.010884353741353436
+        0.010884353741354325,
+        0.010884353741354325
       ],
       "drift_windows": [],
       "coverage": 0.9966565016811323,
@@ -104,8 +104,8 @@
   ],
   "code_warnings": [],
   "code_notes": [],
-  "audio_sha256": "1f69f8780a36274daf534de3b5cda5f982c948d3f51489971c4a83b8725d4fda",
-  "audio_peak": 0.49993258714675903,
+  "audio_sha256": "8a4b77c440cd96bde88b25cd7d9f462d6e12841e3b4c5216f36eec10ade2d138",
+  "audio_peak": 0.49993255734443665,
   "sample_rate": 48000,
   "duration_s": 60.0,
   "thresholds": {

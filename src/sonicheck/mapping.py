@@ -9,6 +9,8 @@ Schema "sonification-mapping/1" (see README, section "Mapping block"):
   time     : {duration_s, audio_start_s, audio_end_s, map: "index-linear"}
   render   : {sample_rate, start_selector, virtual_clock (optional)}
   channels : [{id, dimension, audio_param, data_range, output_range, unit, scale, polarity}]
+             optional per channel: smooth_s, node, measure ("rms" or "peak", loudness),
+             carrier_hz and modulator_hz (fm_depth: the FM tone's two frequencies; fm_carrier: modulator_hz)
 
 The checker never trusts the block for what the sound *does*; it only uses it as the claim to
 test. `static_check` additionally compares the claim with what the page's code asked the Web
@@ -25,7 +27,8 @@ from pathlib import Path
 import numpy as np
 
 SCHEMA = "sonification-mapping/1"
-DIMENSIONS = ("pitch", "loudness", "brightness", "tempo")
+DIMENSIONS = ("pitch", "loudness", "brightness", "tempo", "fm_depth", "fm_carrier")
+MEASURES = ("rms", "peak")
 SCALES = ("linear", "log")
 POLARITIES = ("positive", "negative")
 
@@ -59,6 +62,9 @@ class Channel:
     node: str = (
         ""  # optional "GainNode#2": the 2nd GainNode the page created (tells two GainNodes apart)
     )
+    measure: str = "rms"  # loudness only: "rms" (energy) or "peak" (amplitude envelope, README)
+    carrier_hz: float = 0.0  # fm_depth: declared carrier frequency (0 = not declared)
+    modulator_hz: float = 0.0  # fm_depth, fm_carrier: declared modulator frequency (0 = not)
 
     @property
     def polarity_sign(self) -> int:
@@ -151,6 +157,20 @@ def parse_mapping(raw: dict) -> Mapping:
         out = _pair("output_range", c.get("output_range"))
         if scale == "log" and min(out) <= 0:
             raise MappingError("log scale needs a positive output_range")
+        measure = str(c.get("measure", "rms"))
+        if measure not in MEASURES or (measure != "rms" and dim != "loudness"):
+            raise MappingError(f"measure must be one of {MEASURES} and only applies to loudness")
+        carrier, modulator = float(c.get("carrier_hz", 0.0)), float(c.get("modulator_hz", 0.0))
+        ok_freqs = (
+            (dim == "fm_depth" and carrier > 0 and modulator > 0)
+            or (dim == "fm_carrier" and carrier == 0 and modulator >= 0)
+            or not (carrier or modulator)
+        )
+        if not ok_freqs:
+            raise MappingError(
+                "carrier_hz and modulator_hz go together, positive, on fm_depth; "
+                "fm_carrier takes modulator_hz only"
+            )
         channels.append(
             Channel(
                 id=str(c.get("id", dim)),
@@ -163,6 +183,9 @@ def parse_mapping(raw: dict) -> Mapping:
                 polarity=pol,
                 smooth_s=float(c.get("smooth_s", 0.0)),
                 node=str(c.get("node", "")),
+                measure=measure,
+                carrier_hz=carrier,
+                modulator_hz=modulator,
             )
         )
     t = TimeSpec(

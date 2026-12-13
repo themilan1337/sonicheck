@@ -37,28 +37,28 @@
         },
         {
           "name": "pearson_signed",
-          "value": 0.9999864389505472,
+          "value": 0.9999864389505478,
           "threshold": ">= 0.95",
           "passed": true,
           "note": "linear correlation of measurement with expected value, in the declared domain"
         },
         {
           "name": "nrmse",
-          "value": 0.001514301034529954,
+          "value": 0.0015143010345299494,
           "threshold": "<= 0.05",
           "passed": true,
           "note": "calibration: none"
         },
         {
           "name": "lag_s",
-          "value": 0.010884353741353436,
+          "value": 0.010884353741354325,
           "threshold": "|lag| <= 0.15",
           "passed": true,
           "note": "best constant delay (positive = sound late); from the values; the declared mapping fixes the absolute alignment"
         },
         {
           "name": "lag_range_s",
-          "value": 0.023219954648524777,
+          "value": 0.023219954648525665,
           "threshold": "<= 0.5",
           "passed": true,
           "note": "spread of the best delay over 5 segments of the record"
@@ -79,7 +79,7 @@
         },
         {
           "name": "detail_corr",
-          "value": 0.9950892151735544,
+          "value": 0.9950892151735551,
           "threshold": ">= 0.8",
           "passed": true,
           "note": "correlation of month-to-month detail with the data's detail"
@@ -88,13 +88,13 @@
       "calibration_params": {
         "nrmse_span": 2.0
       },
-      "lag_s": 0.010884353741353436,
+      "lag_s": 0.010884353741354325,
       "segment_lags_s": [
-        0.010884353741353436,
-        0.010884353741353436,
+        0.010884353741354325,
+        0.010884353741354325,
         -0.01233560090717134,
         -0.01233560090717134,
-        0.010884353741353436
+        0.010884353741354325
       ],
       "drift_windows": [],
       "coverage": 1.0,
@@ -106,7 +106,7 @@
   "code_notes": [
     "co2-pitch: the OscillatorNode.frequency values the page scheduled follow the declared mapping (n=823 events, nrmse 0.000, rank corr +1.000); this checks the code, not the sound"
   ],
-  "audio_sha256": "57dbd246fb600e30ba358987ecbf97d7bc914d1a2e949c59f796827ca7679745",
+  "audio_sha256": "c152a661de07e5b58e15cdce3ee0f26a6a5391f46ae47dbdf4933b4ddf29a33a",
   "audio_peak": 0.29859596490859985,
   "sample_rate": 48000,
   "duration_s": 60.0,

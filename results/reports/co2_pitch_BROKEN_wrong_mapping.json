@@ -39,7 +39,7 @@
         },
         {
           "name": "pearson_signed",
-          "value": -1.7018637387620805e-16,
+          "value": -1.70186373876208e-16,
           "threshold": ">= 0.95",
           "passed": false,
           "note": "linear correlation of measurement with expected value, in the declared domain"
@@ -95,8 +95,8 @@
         -8.0,
         -8.0,
         -7.326621315192756,
-        3.5403174603172545,
-        7.998548752834182
+        3.5403174603172554,
+        7.998548752834183
       ],
       "drift_windows": [
         {
@@ -134,7 +134,7 @@
           "audio_end_s": 13.5,
           "data_start": 106.29310344827587,
           "data_end": 177.15517241379308,
-          "nrmse": 0.3812579141537564,
+          "nrmse": 0.38125791415375637,
           "stuck": true,
           "expected_mean": 8.019863938925923,
           "measured_mean": 8.781359713524662
@@ -194,7 +194,7 @@
           "audio_end_s": 28.5,
           "data_start": 318.87931034482756,
           "data_end": 389.7413793103448,
-          "nrmse": 0.18165424765098964,
+          "nrmse": 0.18165424765098961,
           "stuck": true,
           "expected_mean": 8.422626618377993,
           "measured_mean": 8.781359713524662
@@ -204,7 +204,7 @@
           "audio_end_s": 31.0,
           "data_start": 354.31034482758616,
           "data_end": 425.1724137931035,
-          "nrmse": 0.14641107129732558,
+          "nrmse": 0.14641107129732556,
           "stuck": true,
           "expected_mean": 8.492692247198564,
           "measured_mean": 8.781359713524662
@@ -244,7 +244,7 @@
           "audio_end_s": 51.0,
           "data_start": 637.7586206896551,
           "data_end": 708.6206896551723,
-          "nrmse": 0.21183877995990552,
+          "nrmse": 0.21183877995990555,
           "stuck": true,
           "expected_mean": 9.198103048800506,
           "measured_mean": 8.781359713524662
@@ -293,8 +293,8 @@
   "code_notes": [
     "co2-pitch: the OscillatorNode.frequency values the page scheduled do NOT follow the declared mapping (n=823 events, nrmse 0.282, rank corr n/a); this checks the code, not the sound"
   ],
-  "audio_sha256": "9e2dd3b9e9cd68de81098c044902727d8c8e1ef81d22a4cbcd85804bb980983e",
-  "audio_peak": 0.34035882353782654,
+  "audio_sha256": "931dd29bedbdf0786ac02f1ba951a3cc0e73eb1346867a830a8d7c669c6ffc1a",
+  "audio_peak": 0.34035879373550415,
   "sample_rate": 48000,
   "duration_s": 60.0,
   "thresholds": {

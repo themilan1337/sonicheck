@@ -39,7 +39,7 @@
         },
         {
           "name": "pearson_signed",
-          "value": 0.9926724640334504,
+          "value": 0.99267246403345,
           "threshold": ">= 0.95",
           "passed": true,
           "note": "linear correlation of measurement with expected value, in the declared domain"
@@ -88,7 +88,7 @@
         },
         {
           "name": "detail_corr",
-          "value": -0.8131950093173684,
+          "value": -0.8131950093173701,
           "threshold": ">= 0.8",
           "passed": false,
           "note": "correlation of month-to-month detail with the data's detail"
@@ -115,7 +115,7 @@
   "code_notes": [
     "co2-pitch: the OscillatorNode.frequency values the page scheduled do NOT follow the declared mapping (n=780 events, nrmse 0.059, rank corr +0.990); this checks the code, not the sound"
   ],
-  "audio_sha256": "31236a1dbd1f167082dbf6059570dc0a1ec8d32f566d93e1815ae2c3f4cd5d0b",
+  "audio_sha256": "0aac79cb64f76237efd23ffd7704af54d2c33e17b7211bc8b466e77122467c58",
   "audio_peak": 0.2985960841178894,
   "sample_rate": 48000,
   "duration_s": 60.0,

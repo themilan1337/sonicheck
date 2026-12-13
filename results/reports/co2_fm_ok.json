@@ -23,49 +23,49 @@
         },
         {
           "name": "outlier_frames_dropped",
-          "value": 0.0,
+          "value": 6.0,
           "threshold": "<= 2% of frames",
           "passed": true,
           "note": "isolated clicks removed before scoring; more than that is kept and scored as measured"
         },
         {
           "name": "relative_variation",
-          "value": 1.309871484783847,
+          "value": 1.3115032202898227,
           "threshold": ">= 0.100",
           "passed": true,
           "note": "spread (p95-p5) relative to the median level"
         },
         {
           "name": "spearman_signed",
-          "value": 0.9999933551782741,
+          "value": 0.9999933078233042,
           "threshold": ">= 0.95",
           "passed": true,
           "note": "rank correlation of measurement with data, sign = declared polarity"
         },
         {
           "name": "pearson_signed",
-          "value": 0.9943576034714906,
+          "value": 0.9943392956948551,
           "threshold": ">= 0.95",
           "passed": true,
           "note": "linear correlation of measurement with expected value, in the declared domain"
         },
         {
           "name": "nrmse",
-          "value": 0.028540237223865925,
+          "value": 0.028558763935447602,
           "threshold": "<= 0.08",
           "passed": true,
           "note": "calibration: affine"
         },
         {
           "name": "lag_s",
-          "value": 0.0003259304318908354,
+          "value": 0.00023942809282115696,
           "threshold": "|lag| <= 0.15",
           "passed": true,
           "note": "best constant delay (positive = sound late); from the seasonal detail only; delays beyond +-0.42 s (half a seasonal cycle) cannot be detected for this dimension, because its response to the data is not known in absolute terms"
         },
         {
           "name": "lag_range_s",
-          "value": 0.0007817669047016703,
+          "value": 0.0011222982397212622,
           "threshold": "<= 0.3",
           "passed": true,
           "note": "spread of the best delay over 5 segments of the record"
@@ -86,28 +86,28 @@
         },
         {
           "name": "detail_corr",
-          "value": 0.9173929789201266,
+          "value": 0.916475078303766,
           "threshold": ">= 0.8",
           "passed": true,
           "note": "correlation of month-to-month detail with the data's detail"
         }
       ],
       "calibration_params": {
-        "offset": 115.4300287744956,
-        "gain": 127.70286465223118,
-        "nrmse_span": 702.3657555872716
+        "offset": 115.38884464405257,
+        "gain": 127.7274022518446,
+        "nrmse_span": 702.5007123851452
       },
-      "lag_s": 0.0003259304318908354,
+      "lag_s": 0.00023942809282115696,
       "segment_lags_s": [
-        0.0014934231006405267,
-        0.0014877067107108065,
-        0.0007116561959388565,
-        -0.0017880155902205458,
-        0.0007545841610900704
+        0.0014924376632256306,
+        0.0014879201654232387,
+        0.0007115685613507506,
+        -0.0017878598421217462,
+        0.0003701394235043684
       ],
       "drift_windows": [],
       "coverage": 1.0,
-      "n_points": 2497,
+      "n_points": 2491,
       "diagnosis": []
     },
     {
@@ -138,42 +138,42 @@
         },
         {
           "name": "relative_variation",
-          "value": 1.1962814831743673,
+          "value": 1.196279691857749,
           "threshold": ">= 0.100",
           "passed": true,
           "note": "spread (p95-p5) relative to the median level"
         },
         {
           "name": "spearman_signed",
-          "value": 0.9999649992628958,
+          "value": 0.9999650061998399,
           "threshold": ">= 0.95",
           "passed": true,
           "note": "rank correlation of measurement with data, sign = declared polarity"
         },
         {
           "name": "pearson_signed",
-          "value": 0.9992283400108071,
+          "value": 0.9992270036834013,
           "threshold": ">= 0.95",
           "passed": true,
           "note": "linear correlation of measurement with expected value, in the declared domain"
         },
         {
           "name": "nrmse",
-          "value": 0.010657720759693302,
+          "value": 0.010667793255375018,
           "threshold": "<= 0.05",
           "passed": true,
           "note": "calibration: scale"
         },
         {
           "name": "lag_s",
-          "value": -0.00030890504859283445,
+          "value": -0.00021983744129868235,
           "threshold": "|lag| <= 0.15",
           "passed": true,
           "note": "best constant delay (positive = sound late); from the seasonal detail only; delays beyond +-0.42 s (half a seasonal cycle) cannot be detected for this dimension, because its response to the data is not known in absolute terms"
         },
         {
           "name": "lag_range_s",
-          "value": 0.0007760822803473286,
+          "value": 0.0006118897223747657,
           "threshold": "<= 0.3",
           "passed": true,
           "note": "spread of the best delay over 5 segments of the record"
@@ -194,23 +194,23 @@
         },
         {
           "name": "detail_corr",
-          "value": 0.9849665577693719,
+          "value": 0.9849142245376884,
           "threshold": ">= 0.8",
           "passed": true,
           "note": "correlation of month-to-month detail with the data's detail"
         }
       ],
       "calibration_params": {
-        "gain": 0.7104270591290278,
-        "nrmse_span": 0.21312811773870838
+        "gain": 0.7104354045918254,
+        "nrmse_span": 0.21313062137754765
       },
-      "lag_s": -0.00030890504859283445,
+      "lag_s": -0.00021983744129868235,
       "segment_lags_s": [
-        -0.00046634286699393196,
-        -0.0006242323199538799,
-        0.0002671444271444623,
-        -1.2323478612721945e-05,
-        -0.0007884057589600505
+        -0.00046632599879655107,
+        -0.0006242290284270772,
+        0.0002671843746747937,
+        -1.233930605231151e-05,
+        -0.0004075328806279124
       ],
       "drift_windows": [],
       "coverage": 1.0,
@@ -220,8 +220,8 @@
   ],
   "code_warnings": [],
   "code_notes": [],
-  "audio_sha256": "20da192fc1108ea04eaae1f0fc143e7c9e6889a7d7a0e14dcd72d511f1c1e1f3",
-  "audio_peak": 0.39359250664711,
+  "audio_sha256": "1deb272ed950d178fd19c04173987d672ab92f1c02980de44522c0c2294e98b7",
+  "audio_peak": 2.088411331176758,
   "sample_rate": 48000,
   "duration_s": 60.0,
   "thresholds": {

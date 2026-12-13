@@ -175,7 +175,7 @@
         },
         {
           "name": "nrmse",
-          "value": 0.23018702663671295,
+          "value": 0.23018702663671284,
           "threshold": "<= 0.08",
           "passed": false,
           "note": "calibration: affine"
@@ -203,7 +203,7 @@
         },
         {
           "name": "alt_scale_nrmse",
-          "value": 0.27555457533412964,
+          "value": 0.2755545753341297,
           "threshold": "<= 0.08 and < 0.5 * nrmse to blame the scale",
           "passed": false,
           "note": "same measurement scored against a linear mapping"
@@ -224,9 +224,9 @@
         }
       ],
       "calibration_params": {
-        "offset": 6.561424262179963,
-        "gain": 0.23032264682889736,
-        "nrmse_span": 1.6864058587053232
+        "offset": 6.561424262179966,
+        "gain": 0.23032264682889747,
+        "nrmse_span": 1.6864058587053241
       },
       "lag_s": null,
       "segment_lags_s": [
@@ -242,9 +242,9 @@
           "audio_end_s": 5.05,
           "data_start": 0.0,
           "data_end": 45.666666666666664,
-          "nrmse": 0.2126562472734862,
+          "nrmse": 0.21265624727348376,
           "stuck": true,
-          "expected_mean": 7.415745307371203,
+          "expected_mean": 7.415745307371209,
           "measured_mean": 7.769784753395548
         },
         {
@@ -252,9 +252,9 @@
           "audio_end_s": 7.55,
           "data_start": 22.833333333333332,
           "data_end": 68.5,
-          "nrmse": 0.1948386779978236,
+          "nrmse": 0.19483867799782112,
           "stuck": true,
-          "expected_mean": 7.43716602479045,
+          "expected_mean": 7.437166024790454,
           "measured_mean": 7.764446689650636
         },
         {
@@ -262,9 +262,9 @@
           "audio_end_s": 10.05,
           "data_start": 45.666666666666664,
           "data_end": 91.33333333333333,
-          "nrmse": 0.18382481715973936,
+          "nrmse": 0.18382481715973692,
           "stuck": true,
-          "expected_mean": 7.454912282704177,
+          "expected_mean": 7.454912282704181,
           "measured_mean": 7.763681526704738
         },
         {
@@ -272,9 +272,9 @@
           "audio_end_s": 12.55,
           "data_start": 68.5,
           "data_end": 114.16666666666667,
-          "nrmse": 0.17122131483066277,
+          "nrmse": 0.17122131483066036,
           "stuck": true,
-          "expected_mean": 7.475593287397304,
+          "expected_mean": 7.4755932873973086,
           "measured_mean": 7.76274357941937
         },
         {
@@ -282,9 +282,9 @@
           "audio_end_s": 15.05,
           "data_start": 91.33333333333333,
           "data_end": 137.0,
-          "nrmse": 0.1554866013330311,
+          "nrmse": 0.1554866013330287,
           "stuck": true,
-          "expected_mean": 7.50150469346348,
+          "expected_mean": 7.501504693463484,
           "measured_mean": 7.7615156645722605
         },
         {
@@ -292,9 +292,9 @@
           "audio_end_s": 17.55,
           "data_start": 114.16666666666667,
           "data_end": 159.83333333333334,
-          "nrmse": 0.1384457869846816,
+          "nrmse": 0.13844578698467916,
           "stuck": true,
-          "expected_mean": 7.529363552512318,
+          "expected_mean": 7.529363552512322,
           "measured_mean": 7.760143135220406
         },
         {
@@ -302,9 +302,9 @@
           "audio_end_s": 20.05,
           "data_start": 137.0,
           "data_end": 182.66666666666666,
-          "nrmse": 0.12116078136541565,
+          "nrmse": 0.12116078136541324,
           "stuck": true,
-          "expected_mean": 7.557523756256097,
+          "expected_mean": 7.5575237562561,
           "measured_mean": 7.758692254390548
         },
         {
@@ -312,9 +312,9 @@
           "audio_end_s": 22.55,
           "data_start": 159.83333333333334,
           "data_end": 205.5,
-          "nrmse": 0.10195695408205062,
+          "nrmse": 0.10195695408204823,
           "stuck": true,
-          "expected_mean": 7.589113869475403,
+          "expected_mean": 7.589113869475406,
           "measured_mean": 7.75698933253042
         },
         {
@@ -322,9 +322,9 @@
           "audio_end_s": 42.55,
           "data_start": 342.5,
           "data_end": 388.16666666666663,
-          "nrmse": 0.10425472048052813,
+          "nrmse": 0.10425472048053051,
           "stuck": true,
-          "expected_mean": 7.910614966159146,
+          "expected_mean": 7.910614966159151,
           "measured_mean": 7.740157107989792
         },
         {
@@ -332,9 +332,9 @@
           "audio_end_s": 45.05,
           "data_start": 365.3333333333333,
           "data_end": 411.0,
-          "nrmse": 0.12708870891391533,
+          "nrmse": 0.12708870891391774,
           "stuck": true,
-          "expected_mean": 7.950164976214035,
+          "expected_mean": 7.950164976214039,
           "measured_mean": 7.739362911375036
         },
         {
@@ -342,9 +342,9 @@
           "audio_end_s": 47.55,
           "data_start": 388.16666666666663,
           "data_end": 433.83333333333337,
-          "nrmse": 0.14222427634641863,
+          "nrmse": 0.1422242763464211,
           "stuck": true,
-          "expected_mean": 7.97641321362007,
+          "expected_mean": 7.976413213620074,
           "measured_mean": 7.739231769064113
         },
         {
@@ -352,9 +352,9 @@
           "audio_end_s": 50.05,
           "data_start": 411.0,
           "data_end": 456.6666666666667,
-          "nrmse": 0.16199443791111087,
+          "nrmse": 0.16199443791111334,
           "stuck": true,
-          "expected_mean": 8.010291006530766,
+          "expected_mean": 8.01029100653077,
           "measured_mean": 7.73995116780026
         },
         {
@@ -362,9 +362,9 @@
           "audio_end_s": 52.55,
           "data_start": 433.83333333333337,
           "data_end": 479.50000000000006,
-          "nrmse": 0.18694270278840852,
+          "nrmse": 0.18694270278841096,
           "stuck": true,
-          "expected_mean": 8.055364377460208,
+          "expected_mean": 8.055364377460213,
           "measured_mean": 7.742107607951506
         },
         {
@@ -372,9 +372,9 @@
           "audio_end_s": 55.05,
           "data_start": 456.6666666666667,
           "data_end": 502.33333333333337,
-          "nrmse": 0.214554734925906,
+          "nrmse": 0.21455473492590843,
           "stuck": false,
-          "expected_mean": 8.107690185200855,
+          "expected_mean": 8.107690185200859,
           "measured_mean": 7.7476940071494
         },
         {
@@ -382,9 +382,9 @@
           "audio_end_s": 57.55,
           "data_start": 479.50000000000006,
           "data_end": 525.1666666666666,
-          "nrmse": 0.2384709211701701,
+          "nrmse": 0.23847092117017255,
           "stuck": false,
-          "expected_mean": 8.157159946998823,
+          "expected_mean": 8.157159946998828,
           "measured_mean": 7.755824058402208
         },
         {
@@ -392,9 +392,9 @@
           "audio_end_s": 60.05,
           "data_start": 502.33333333333337,
           "data_end": 548.0,
-          "nrmse": 0.2585471133005627,
+          "nrmse": 0.2585471133005652,
           "stuck": false,
-          "expected_mean": 8.204089783437526,
+          "expected_mean": 8.20408978343753,
           "measured_mean": 7.768921922230145
         },
         {
@@ -402,9 +402,9 @@
           "audio_end_s": 62.55,
           "data_start": 525.1666666666666,
           "data_end": 570.8333333333333,
-          "nrmse": 0.27854983026770214,
+          "nrmse": 0.2785498302677046,
           "stuck": false,
-          "expected_mean": 8.261007746507781,
+          "expected_mean": 8.261007746507786,
           "measured_mean": 7.791774908065185
         },
         {
@@ -412,9 +412,9 @@
           "audio_end_s": 65.05,
           "data_start": 548.0,
           "data_end": 593.6666666666666,
-          "nrmse": 0.29221821171885404,
+          "nrmse": 0.2922182117188564,
           "stuck": false,
-          "expected_mean": 8.317897532129855,
+          "expected_mean": 8.317897532129859,
           "measured_mean": 7.825306719159744
         },
         {
@@ -422,9 +422,9 @@
           "audio_end_s": 67.55,
           "data_start": 570.8333333333333,
           "data_end": 616.5,
-          "nrmse": 0.2977848211325906,
+          "nrmse": 0.2977848211325929,
           "stuck": false,
-          "expected_mean": 8.370722802989814,
+          "expected_mean": 8.370722802989818,
           "measured_mean": 7.868578973504323
         },
         {
@@ -432,9 +432,9 @@
           "audio_end_s": 70.05,
           "data_start": 593.6666666666666,
           "data_end": 639.3333333333334,
-          "nrmse": 0.29351593654388436,
+          "nrmse": 0.29351593654388686,
           "stuck": false,
-          "expected_mean": 8.421793934222919,
+          "expected_mean": 8.421793934222924,
           "measured_mean": 7.927079626695276
         },
         {
@@ -442,9 +442,9 @@
           "audio_end_s": 72.55,
           "data_start": 616.5,
           "data_end": 662.1666666666667,
-          "nrmse": 0.2761013841878648,
+          "nrmse": 0.2761013841878673,
           "stuck": false,
-          "expected_mean": 8.4763801382203,
+          "expected_mean": 8.476380138220305,
           "measured_mean": 8.012617600838189
         },
         {
@@ -452,9 +452,9 @@
           "audio_end_s": 75.05,
           "data_start": 639.3333333333334,
           "data_end": 685.0,
-          "nrmse": 0.2381214004176575,
+          "nrmse": 0.23812140041765997,
           "stuck": false,
-          "expected_mean": 8.53530026811463,
+          "expected_mean": 8.535300268114632,
           "measured_mean": 8.141072202283805
         },
         {
@@ -462,9 +462,9 @@
           "audio_end_s": 77.55,
           "data_start": 662.1666666666667,
           "data_end": 707.8333333333334,
-          "nrmse": 0.17115893703686852,
+          "nrmse": 0.1711589370368707,
           "stuck": false,
-          "expected_mean": 8.601443057451194,
+          "expected_mean": 8.601443057451197,
           "measured_mean": 8.358854952010162
         },
         {
@@ -472,9 +472,9 @@
           "audio_end_s": 80.05,
           "data_start": 685.0,
           "data_end": 730.6666666666666,
-          "nrmse": 0.14039143854859698,
+          "nrmse": 0.14039143854859662,
           "stuck": false,
-          "expected_mean": 8.669869932335951,
+          "expected_mean": 8.669869932335954,
           "measured_mean": 8.697232585911589
         },
         {
@@ -482,9 +482,9 @@
           "audio_end_s": 82.55,
           "data_start": 707.8333333333334,
           "data_end": 753.5,
-          "nrmse": 0.28265751754172014,
+          "nrmse": 0.28265751754171775,
           "stuck": false,
-          "expected_mean": 8.737884400418997,
+          "expected_mean": 8.737884400419002,
           "measured_mean": 9.13360231324085
         },
         {
@@ -492,9 +492,9 @@
           "audio_end_s": 85.05,
           "data_start": 730.6666666666666,
           "data_end": 776.3333333333333,
-          "nrmse": 0.37300188774123627,
+          "nrmse": 0.37300188774123344,
           "stuck": false,
-          "expected_mean": 8.803735838987139,
+          "expected_mean": 8.803735838987143,
           "measured_mean": 9.421336640507098
         },
         {
@@ -502,9 +502,9 @@
           "audio_end_s": 87.55,
           "data_start": 753.5,
           "data_end": 799.1666666666666,
-          "nrmse": 0.3927066435802623,
+          "nrmse": 0.39270664358025936,
           "stuck": false,
-          "expected_mean": 8.870391594490071,
+          "expected_mean": 8.870391594490075,
           "measured_mean": 9.520788658709016
         },
         {
@@ -512,9 +512,9 @@
           "audio_end_s": 90.05,
           "data_start": 776.3333333333333,
           "data_end": 822.0,
-          "nrmse": 0.5269293829976589,
+          "nrmse": 0.5269293829976559,
           "stuck": false,
-          "expected_mean": 8.94413396610984,
+          "expected_mean": 8.944133966109844,
           "measured_mean": 9.7969773180414
         }
       ],

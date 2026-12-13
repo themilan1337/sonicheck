@@ -7,7 +7,8 @@ Terms
   expected   the value the declared mapping assigns to the data at that audio time
   domain     log2 of the value when the declared scale is "log", the value itself otherwise
   calibration how the measurement is allowed to differ from the declared parameter
-     none    measurement must equal the declared value (pitch in Hz, tempo in events/s)
+     none    measurement must equal the declared value (pitch in Hz, tempo in events/s, FM peak
+             deviation in Hz)
      scale   one free gain (loudness: RMS = k * gain; k depends on the waveform); in the log
              domain a free offset
      affine  free gain and offset (brightness: the spectral centroid is not the FM index)
@@ -28,9 +29,23 @@ from scipy import ndimage
 from .extract import Series
 from .mapping import Channel, Mapping
 
-CALIBRATION = {"pitch": "none", "tempo": "none", "loudness": "scale", "brightness": "affine"}
+CALIBRATION = {
+    "pitch": "none",
+    "tempo": "none",
+    "fm_depth": "none",
+    "fm_carrier": "none",
+    "loudness": "scale",
+    "brightness": "affine",
+}
 # Dimensions whose resolution is finer than one data month (clicks are not).
-MONTHLY_RESOLUTION = {"pitch": True, "loudness": True, "brightness": True, "tempo": False}
+MONTHLY_RESOLUTION = {
+    "pitch": True,
+    "loudness": True,
+    "brightness": True,
+    "tempo": False,
+    "fm_depth": True,
+    "fm_carrier": True,
+}
 
 
 @dataclass(frozen=True)
@@ -354,13 +369,17 @@ def _best_lag(t, x, efun, lo_t, hi_t, th: Thresholds, step: float):
     return best[1], best[0], zero
 
 
-def _monthly(t, x, mapping, n):
-    """Median measurement per data month (NaN where no valid frame)."""
+def _monthly(t, x, mapping, n, resolution_s=0.0):
+    """Median measurement per data month (NaN where no valid frame). When one value spans more than
+    a month (FM windows), the value at each month is interpolated between neighbouring values."""
     ts = mapping.time.sample_times(n)
     half = (ts[1] - ts[0]) / 2
-    out = np.full(n, np.nan)
     order = np.argsort(t)
     t, x = t[order], x[order]
+    if resolution_s > 2 * half:
+        inside = (ts >= t[0]) & (ts <= t[-1])
+        return np.where(inside, np.interp(ts, t, x), np.nan)
+    out = np.full(n, np.nan)
     lo = np.searchsorted(t, ts - half, side="left")
     hi = np.searchsorted(t, ts + half, side="left")
     for i in range(n):
@@ -382,10 +401,10 @@ def _moving_mean_12(a: np.ndarray) -> np.ndarray:
     return out
 
 
-def _trend_and_detail(ch, mapping, data, t, x_dom):
+def _trend_and_detail(ch, mapping, data, t, x_dom, resolution_s=0.0):
     """Yearly-trend agreement and month-to-month detail correlation."""
     n = len(data)
-    m = _monthly(t, x_dom, mapping, n)
+    m = _monthly(t, x_dom, mapping, n, resolution_s)
     e_m = _domain(ch, ch.to_output(data))
     tx, te = _moving_mean_12(m), _moving_mean_12(e_m)
     ok = np.isfinite(tx)
@@ -486,6 +505,8 @@ def score_channel(
 ) -> ChannelReport:
     mode = CALIBRATION[ch.dimension]
     tm = mapping.time
+    if ch.dimension in ("fm_depth", "fm_carrier") and series.t.size > 1:
+        frame_step_s = float(np.median(np.diff(series.t)))  # windows, not 23 ms frames
     in_span = (series.t >= tm.audio_start_s) & (series.t <= tm.audio_end_s)
     # coverage: for frame-based dims, share of frames in span that are valid; for tempo, the
     # share of the span covered by onsets (first to last onset).
@@ -736,7 +757,10 @@ def score_channel(
 
     # Trend monotonicity and month-to-month detail (only where the dimension resolves months)
     if MONTHLY_RESOLUTION[ch.dimension]:
-        mono, detail = _trend_and_detail(ch, mapping, data, t, x)
+        mono, detail = _trend_and_detail(ch, mapping, data, t, x, series.resolution_s)
+        # A value that spans more than half a seasonal cycle cannot show the month-to-month detail.
+        month_s = (tm.audio_end_s - tm.audio_start_s) / (len(data) - 1)
+        detail_resolvable = series.resolution_s <= 6 * month_s
         checks.append(
             Check(
                 "trend_agreement",
@@ -746,21 +770,38 @@ def score_channel(
                 "share of 12-month steps of the trend that go the expected way",
             )
         )
-        checks.append(
-            Check(
-                "detail_corr",
-                detail,
-                f">= {th.detail_corr_min}",
-                bool(np.isfinite(detail) and detail >= th.detail_corr_min),
-                "correlation of month-to-month detail with the data's detail",
+        if detail_resolvable:
+            checks.append(
+                Check(
+                    "detail_corr",
+                    detail,
+                    f">= {th.detail_corr_min}",
+                    bool(np.isfinite(detail) and detail >= th.detail_corr_min),
+                    "correlation of month-to-month detail with the data's detail",
+                )
             )
-        )
+        else:
+            detail = float("nan")
+            checks.append(
+                Check(
+                    "detail_corr",
+                    None,
+                    f">= {th.detail_corr_min}",
+                    None,
+                    f"not evaluated: one measured value spans {series.resolution_s:.2f} s, "
+                    f"{series.resolution_s / month_s:.0f} data months, more than half a seasonal cycle",
+                )
+            )
         if responds and "REVERSED" not in failures:
             if not np.isfinite(mono) and not failures:
                 fail("LOW_COVERAGE")  # the trend could not be measured: not a verdict on the page
             if np.isfinite(mono) and mono < th.monotone_min and not failures:
                 fail("NOT_MONOTONE")
-            if not (np.isfinite(detail) and detail >= th.detail_corr_min) and not failures:
+            if (
+                detail_resolvable
+                and not (np.isfinite(detail) and detail >= th.detail_corr_min)
+                and not failures
+            ):
                 fail("DETAIL_LOST")
     else:
         checks.append(

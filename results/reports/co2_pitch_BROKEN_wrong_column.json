@@ -39,7 +39,7 @@
         },
         {
           "name": "pearson_signed",
-          "value": 0.9981068699758942,
+          "value": 0.9981068699758935,
           "threshold": ">= 0.95",
           "passed": true,
           "note": "linear correlation of measurement with expected value, in the declared domain"
@@ -81,7 +81,7 @@
         },
         {
           "name": "detail_corr",
-          "value": 0.026382349424141825,
+          "value": 0.026382349424151453,
           "threshold": ">= 0.8",
           "passed": false,
           "note": "correlation of month-to-month detail with the data's detail"
@@ -93,10 +93,10 @@
       "lag_s": 0.03410430838987999,
       "segment_lags_s": [
         0.2198639455780853,
-        0.010884353741353436,
+        0.010884353741354325,
         0.03410430838987999,
         -0.08199546485274833,
-        0.010884353741353436
+        0.010884353741354325
       ],
       "drift_windows": [],
       "coverage": 1.0,
@@ -108,8 +108,8 @@
   "code_notes": [
     "co2-pitch: the OscillatorNode.frequency values the page scheduled do NOT follow the declared mapping (n=823 events, nrmse 0.017, rank corr +0.997); this checks the code, not the sound"
   ],
-  "audio_sha256": "f265cb8078dbee47e6c15045df39c339d0df1c2e95f3cd4f5d27fa2cd88d51df",
-  "audio_peak": 0.2985703647136688,
+  "audio_sha256": "82e037d022110f271d76a201fb953fe69d4a33648a4123d0241a51061f7bec1a",
+  "audio_peak": 0.2985703945159912,
   "sample_rate": 48000,
   "duration_s": 60.0,
   "thresholds": {

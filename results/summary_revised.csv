@@ -1,0 +1,5 @@
+page,dimension,verdict,primary_reason,expected_reason,as_expected,rank_corr,nrmse,trend_agreement,detail_corr
+co2_fm_BROKEN_index_constant,fm_depth,FAIL,NO_VARIATION,NO_VARIATION,True,-0.8966363890215522,0.2868791569093156,0.0,0.12763915867604178
+co2_fm_BROKEN_index_constant,loudness,PASS,,,True,0.9999805964034774,0.0015375980865013049,1.0,0.9964806653599406
+co2_fm_ok,fm_depth,PASS,,,True,0.9999751793252933,0.0058914953227598614,1.0,0.9911268645603254
+co2_fm_ok,loudness,PASS,,,True,0.9999804286975538,0.0015463529154527845,1.0,0.9963800545751642

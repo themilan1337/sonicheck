@@ -1,0 +1,17 @@
+page,variant,model,windows,declared_range_db,dev_min_db,dev_max_db,dev_std_db
+original_1,original (modulator = carrier),rms,43,15.37,-1.68,1.52,0.66
+original_1,original (modulator = carrier),peak,43,15.37,-0.25,0.29,0.14
+original_1,original (modulator = carrier),k_weighted,43,15.37,-2.18,0.89,0.59
+original_1,original (modulator = carrier),zwicker,43,15.37,-1.96,8.41,2.88
+original_1,control (modulator 311 Hz),rms,43,15.37,-0.11,0.14,0.06
+original_1,control (modulator 311 Hz),peak,43,15.37,-0.25,0.29,0.14
+original_1,control (modulator 311 Hz),k_weighted,43,15.37,-0.16,1.19,0.3
+original_1,control (modulator 311 Hz),zwicker,43,15.37,-3.41,9.32,4.1
+original_2,original (modulator = carrier),rms,29,18.44,-1.37,1.05,0.73
+original_2,original (modulator = carrier),peak,29,18.44,-0.32,1.98,0.47
+original_2,original (modulator = carrier),k_weighted,29,18.44,-1.71,1.65,0.92
+original_2,original (modulator = carrier),zwicker,29,18.44,-6.31,4.59,2.76
+original_2,control (modulator 311 Hz),rms,29,18.44,-0.3,0.57,0.18
+original_2,control (modulator 311 Hz),peak,29,18.44,-0.33,1.98,0.47
+original_2,control (modulator 311 Hz),k_weighted,29,18.44,-1.0,1.86,0.81
+original_2,control (modulator 311 Hz),zwicker,29,18.44,-7.38,3.13,2.72

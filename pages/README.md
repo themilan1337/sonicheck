@@ -3,9 +3,10 @@
 Twelve standalone HTML pages, each a Web Audio sonification of the Mauna Loa monthly CO2 record with its mapping declared in a
 JSON block (`<script type="application/json" id="sonification-mapping">`).
 
-**What they are.** Pages made to resemble what a language model produces for the workshop prompt Chafe
-published (standalone HTML and JavaScript, Web Audio, data downloaded from NOAA, start button, graph). They are
-not output of a workshop LLM. They are generated from one template by
+**What they are.** Test pages written for this repository in the style of what a language model produces for the
+workshop prompt Chafe published (standalone HTML and JavaScript, Web Audio, data downloaded from NOAA, start
+button, graph). They are not output of a workshop LLM, and no LLM API was called. They are generated from one
+template by
 `scripts/make_pages.py` (`uv run python scripts/make_pages.py --check` verifies the files are current).
 
 Each page downloads the data from the NOAA URL it declares. In tests and in `sonicheck`, that request is

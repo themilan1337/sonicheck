@@ -299,7 +299,7 @@ def render_page(
             page.goto(page_url, wait_until="load", timeout=timeout_ms)
             # Ready = the page says "Loaded"/"Error" in #status, or it has asked for its dataset and
             # had 1.5 s to parse it. The second rule is for pages without that convention, such as
-            # pages a language model wrote.
+            # the pages a real LLM wrote (README, Results 7).
             waited = served_at = 0
             while waited < timeout_ms:
                 if page.evaluate(
